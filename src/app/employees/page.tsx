@@ -1,7 +1,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
-import { FiEdit, FiTrash2, FiEye, FiBriefcase, FiX } from 'react-icons/fi';
+import { FaBan, FaCheck, FaRupeeSign, FaTimes } from 'react-icons/fa';
+import { FaHandSparkles } from 'react-icons/fa6';
+import { FiBriefcase, FiEdit, FiEye, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import toast, { Toaster } from 'react-hot-toast';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
@@ -11,9 +13,6 @@ import { useEmployees, useDeleteEmployee, useUpdateEmployee } from '@/hooks/useE
 import { useEmployments, useEmploymentsByEmployee } from '@/hooks/useEmployments';
 import { useSalariesByEmployee } from '@/hooks/useSalaries';
 import Pagination from '@/components/ui/Pagination';
-import { FaBan, FaCheck, FaRupeeSign, FaSyncAlt, FaTimes } from "react-icons/fa";
-import { FaRegSquarePlus } from 'react-icons/fa6';
-import { FaHandSparkles } from 'react-icons/fa6';
 import Link from '@/lib/link';
 import { addEmployee, getAdminDataForAudit } from '@/utils/firebaseUtils';
 import { toTitleCase } from '@/utils/stringUtils';
@@ -698,7 +697,7 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           actionButtons={[
@@ -715,7 +714,7 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
             {
               label: 'Create Employee',
               href: '/employees/add',
-              icon: <FaRegSquarePlus />,
+              icon: <FiPlus />,
               variant: 'success' as const,
               pill: true,
             }
@@ -771,7 +770,7 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
                     handleCreateWithAi();
                   }}
                   disabled={isCreatingAiEmployee}
-                  className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="px-4 py-2 rounded-full bg-green-600 text-white hover:bg-green-700 inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <FaHandSparkles className="w-4 h-4" />
                   {isCreatingAiEmployee ? 'Generating...' : 'Generate with AI'}
@@ -786,8 +785,9 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
             <p>Failed to load employees. Please try refreshing the page.</p>
             <button 
               onClick={() => refetch()}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-600 bg-white text-blue-600 hover:bg-blue-50"
             >
+              <FiRefreshCw className="w-4 h-4" />
               Retry
             </button>
           </div>

@@ -1,8 +1,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { PDFDownloadLink, PDFViewer, Document, Page, Text, View, Link } from "@react-pdf/renderer";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { fetchDocEmployees } from '@/utils/document';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { fetchDocEmployees, fetchDocEmploymentsFor } from '@/utils/document';
 import { FiDownload } from "react-icons/fi";
 import toast, { Toaster } from "react-hot-toast";
 import { db } from "@/firebase/config";
@@ -341,8 +341,7 @@ export default function ReResignationV2({ variant = "resignation" }) {
 
   const loadEmploymentForEmployee = async (id) => {
     if (!id || employmentsByEmployeeId[id]) return employmentsByEmployeeId[id] || null;
-    const qs = await getDocs(query(collection(db, "employments"), where("employeeId", "==", id)));
-    const rows = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const rows = await fetchDocEmploymentsFor(id, selfEmployeeId);
     const latest = pickLatestEmployment(rows);
     setEmploymentsByEmployeeId((prev) => ({ ...prev, [id]: latest }));
     return latest;

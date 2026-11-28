@@ -1,7 +1,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
-import { FiEdit, FiTrash2, FiEye, FiDownload, FiX } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FaHandSparkles } from 'react-icons/fa6';
+import { FiAlertTriangle, FiDownload, FiEdit, FiEye, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { Salary } from '@/types';
 import toast, { Toaster } from 'react-hot-toast';
@@ -10,13 +12,11 @@ import { ActionButton } from '@/components/ui/ActionButton';
 import TableHeader from '@/components/ui/TableHeader';
 import Pagination from '@/components/ui/Pagination';
 import MissingSalaryModal from '@/components/ui/MissingSalaryModal';
-import { useSalaries, useDeleteSalary, useSalariesByEmployee } from '@/hooks/useSalaries';
+import { useSalaries, useDeleteSalary, useSalariesByEmployee, useSalariesForFinancialYear, useFirstSalaryYear } from '@/hooks/useSalaries';
 import { getEmployeeNameById, getEmploymentsByEmployee } from '@/utils/firebaseUtils';
 import { useSearchParams } from '@/lib/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { FaRupeeSign, FaSyncAlt } from "react-icons/fa";
-import { FaRegSquarePlus } from 'react-icons/fa6';
-import { FaHandSparkles } from 'react-icons/fa6';
+import { queryKeys } from '@/lib/queryKeys';
 import { pdf } from '@react-pdf/renderer';
 import { SalarySlipPDF } from '@/app/doc_pages/pages/v2/SalarySlipGenerator';
 import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
@@ -47,7 +47,10 @@ export default function SalariesPage() {
     newCtc: number;
   };
   const [searchTerm, setSearchTerm] = useState('');
-  const [yearFilter, setYearFilter] = useState('all');
+  const today = new Date();
+  const currentFyStart = today.getMonth() >= 3 ? today.getFullYear() : today.getFullYear() - 1;
+  // Default: current financial year only ('all' = every year).
+  const [yearFilter, setYearFilter] = useState(String(currentFyStart));
   const [calendarYearFilter, setCalendarYearFilter] = useState('all');
   const [incrementFilter, setIncrementFilter] = useState('all');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -80,6 +83,9 @@ export default function SalariesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  // Cached per employee (several effects/actions on this page need the same rows).
+  const fetchEmploymentsOf = (id: string) =>
+    queryClient.fetchQuery({ queryKey: queryKeys.employments.byEmployee(id), queryFn: () => getEmploymentsByEmployee(id) });
   const employeeId = searchParams?.get('employeeId') || null;
   const from = searchParams?.get('from') || null;
   const autoGenerateMissing = searchParams?.get('autoGenerateMissing') === '1';
@@ -98,7 +104,7 @@ export default function SalariesPage() {
 
     (async () => {
       try {
-        const employments = await getEmploymentsByEmployee(employeeId);
+        const employments = await fetchEmploymentsOf(employeeId);
         const latest = employments?.[0];
         setResolvedEmploymentId(latest?.id || null);
       } catch (e) {
@@ -117,13 +123,19 @@ export default function SalariesPage() {
     refetch: refetchEmployeeSalaries
   } = useSalariesByEmployee(employeeId || '');
 
+  // All-employees view: fetch only the selected financial year; the whole collection only for 'all'.
+  const scopedFy = !employeeId && yearFilter !== 'all' ? Number(yearFilter) : null;
+  const everyYearQ = useSalaries(undefined, !employeeId && scopedFy === null);
+  const fyQ = useSalariesForFinancialYear(scopedFy, !employeeId);
+  const allQ = scopedFy === null ? everyYearQ : fyQ;
   const {
     data: allSalaries = [],
     isLoading: isAllSalariesLoading,
     isError: isAllSalariesError,
     error: allSalariesError,
     refetch: refetchAllSalaries
-  } = useSalaries();
+  } = allQ;
+  const { data: firstSalaryYear } = useFirstSalaryYear(!employeeId);
 
   // Use the appropriate data based on context
   const salaries = employeeId ? employeeSalaries : allSalaries;
@@ -159,7 +171,7 @@ export default function SalariesPage() {
 
     (async () => {
       try {
-        const employments = await getEmploymentsByEmployee(employeeId);
+        const employments = await fetchEmploymentsOf(employeeId);
         const allIncrements: IncrementHeaderMeta[] = [];
         let globalIncrementIndex = 0;
 
@@ -403,7 +415,7 @@ const handleDownload = async (salary: Salary) => {
   const addMonths = (d: Date, count: number): Date => new Date(d.getFullYear(), d.getMonth() + count, 1);
 
   const createMissingSalariesForEmployee = async (targetEmployeeId: string, fyStart?: number) => {
-    const employments = await getEmploymentsByEmployee(targetEmployeeId);
+    const employments = await fetchEmploymentsOf(targetEmployeeId);
     if (!employments?.length) return { created: 0, failed: 0 };
 
     const salarySnap = await getDocs(
@@ -617,7 +629,7 @@ const handleDownload = async (salary: Salary) => {
 
       toast.loading('AI salary creation started...', { id: 'ai-salary-create' });
 
-      const employments = await getEmploymentsByEmployee(employeeId);
+      const employments = await fetchEmploymentsOf(employeeId);
       if (!employments?.length) {
         toast.error('No employment record found for this employee.', { id: 'ai-salary-create' });
         return;
@@ -797,7 +809,7 @@ const handleDownload = async (salary: Salary) => {
 
     try {
       setIsCheckingMissingSalaries(true);
-      const employments = await getEmploymentsByEmployee(employeeId);
+      const employments = await fetchEmploymentsOf(employeeId);
       if (!employments?.length) {
         setMissingSalariesByYear({});
         setMissingMonthsList([]);
@@ -1115,9 +1127,11 @@ const handleDownload = async (salary: Salary) => {
       const fyStart = getFinancialYearFromMonthYear(month, year);
       if (fyStart !== null) years.add(fyStart);
     });
+    years.add(currentFyStart);
+    if (firstSalaryYear) for (let y = firstSalaryYear - 1; y <= currentFyStart; y += 1) years.add(y);
 
     return [
-      { value: 'all', label: 'Fin. Year' },
+      { value: 'all', label: 'All Fin. Years' },
       ...Array.from(years)
         .sort((a, b) => b - a)
         .map((fyStart) => ({
@@ -1143,6 +1157,7 @@ const handleDownload = async (salary: Salary) => {
       const year = toIntOrNull((salary as any).year);
       if (year !== null) years.add(year);
     });
+    if (firstSalaryYear) for (let y = firstSalaryYear; y <= today.getFullYear(); y += 1) years.add(y);
 
     return [
       { value: 'all', label: 'Year' },
@@ -1184,7 +1199,7 @@ const handleDownload = async (salary: Salary) => {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           total={filteredSalaries.length}
@@ -1237,6 +1252,7 @@ const handleDownload = async (salary: Salary) => {
           actionButtons={[
             {
               label: isCheckingMissingSalaries ? 'Checking...' : 'Check Missing Salaries',
+              icon: <FiAlertTriangle />,
               variant: 'primary' as const,
               hollow: true,
               onClick: handleCheckMissingSalaries,
@@ -1253,7 +1269,7 @@ const handleDownload = async (salary: Salary) => {
             },
             { 
               label: 'Create Salary', 
-              icon: <FaRegSquarePlus />, 
+              icon: <FiPlus />, 
               variant: 'success' as const, 
               pill: true,
               href: employeeId
@@ -1294,7 +1310,7 @@ const handleDownload = async (salary: Salary) => {
                           disabled={isBulkDeleting}
                           aria-label="Delete selected salaries"
                           title="Delete selected salaries"
-                          className="border border-gray-300 rounded-md p-1 w-8 h-8 flex items-center justify-center bg-red-100 text-red-600 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="border rounded-md p-1 w-8 h-8 flex items-center justify-center bg-white text-red-600 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed border-red-300"
                         >
                           <FiTrash2 className="w-4 h-4" />
                         </button>

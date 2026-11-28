@@ -300,7 +300,29 @@ Every create/edit form, detail view and dashboard section lays out on **4 column
 
 - A normal field/value takes 1 column. Wide items span: `md:col-span-2` (address, textarea), `md:col-span-4` (section headers, full-width tables, submit rows).
 - Page-level splits use the same 4 tracks: main + side panel = `lg:col-span-3` + `lg:col-span-1`; two halves = `lg:col-span-2` each.
-- Never use `grid-cols-2/3/5/6/8/12` for layout. Only exception: a compound control that occupies one cell (day/month/year selects, hour/min/AM-PM, month strip), or a 2-column sub-grid inside a `col-span-2` half panel (still aligned to the 4 tracks).
+- Never use `grid-cols-2/3/5/6/8/12` for layout. Only exception: a compound control that occupies one cell (day/month/year selects, hour/min/AM-PM, month strip), or a 2-column sub-grid inside a `col-span-2` half panel (still aligned to the 4 tracks). The employee dashboard's Personal/Employment/Salary row is a deliberate 3-card exception.
+
+### **MANDATORY: One icon per concept**
+Use the same icon for a concept everywhere (sidebar, header menu, buttons, card titles, row actions):
+
+| Concept | Icon |
+|---|---|
+| Dashboard | `FiHome` |
+| Employee / Profile / Personal | `FiUser` (list: `FiUsers`, add: `FiUserPlus`) |
+| Employment | `FiBriefcase` |
+| Salary / payroll / salary slip | `FaRupeeSign` (`react-icons/fa`) |
+| Documents | `FiFileText` |
+| Resignation | `FiUserMinus` (`FiLogOut` is only for Logout) |
+| Company info | `FiInfo` |
+| Login logs | `FiLogIn` (education: `FiBook`) |
+| Add / Edit / View / Delete | `FiPlus` / `FiEdit` / `FiEye` / `FiTrash2` |
+| Refresh / Download / Clear section | `FiRefreshCw` / `FiDownload` / `FaBroom` (`fa6`) |
+
+Buttons are pills (global rule in `globals.css`), always icon + label:
+- Create/update forms: one filled green **Save** with `FiCheckCircle` (toolbar and footer); Cancel is hollow with `FiX`.
+- Generators: filled green **Generate** with `FiDownload`.
+- Everything else (toolbar actions, row actions, Back, AI helpers) is hollow. `TableHeader` fills only labels starting with Save/Update/Generate.
+- Delete confirmations: filled red with `FiTrash2`.
 
 ---
 

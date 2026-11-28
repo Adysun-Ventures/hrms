@@ -5,9 +5,7 @@ import TableHeader from "@/components/ui/TableHeader";
 import { Combobox } from "@headlessui/react";
 import { useAuth } from "@/context/AuthContext";
 import toast, { Toaster } from "react-hot-toast";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { fetchDocEmployees } from '@/utils/document';
-import { db } from "@/firebase/config";
+import { fetchDocEmployees, fetchDocEmployments, employmentMapBy } from '@/utils/document';
 import {
   Document,
   Page,
@@ -184,11 +182,7 @@ export default function FnfCertificate() {
       const visible = await fetchDocEmployees(selfEmployeeId);
       setCandidates(visible);
 
-      const map = {};
-      for (const emp of visible) {
-        const qSnap = await getDocs(query(collection(db, "employments"), where("employeeId", "==", emp.id)));
-        if (!qSnap.empty) map[emp.id] = qSnap.docs[0].data();
-      }
+      const map = employmentMapBy(await fetchDocEmployments(selfEmployeeId), 'any');
       setEmployments(map);
 
       if (selfEmployeeId && visible.length > 0) {

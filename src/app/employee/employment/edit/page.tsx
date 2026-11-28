@@ -1,3 +1,4 @@
+import { FiCheckCircle, FiX } from 'react-icons/fi';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
@@ -107,16 +108,18 @@ export default function EmployeeEmploymentEditPage() {
             <button
               type="button"
               onClick={() => router.push('/employee/employment')}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
             >
+              <FiX className="w-4 h-4" />
               Cancel
             </button>
             <button
               type="button"
               disabled={saving || loading || !currentEmployment}
               onClick={onSave}
-              className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
+              <FiCheckCircle className="w-4 h-4" />
               {saving ? 'Saving...' : 'Save'}
             </button>
           </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FiX } from 'react-icons/fi';
+import { FiEye, FiX } from 'react-icons/fi';
 
 type MissingSalaryRow = {
   id: string;
@@ -74,8 +74,9 @@ export default function MissingSalaryModal({
                   {row.employmentHref ? (
                     <a
                       href={row.employmentHref}
-                      className="px-3 py-1.5 rounded-md border border-blue-600 text-blue-700 hover:bg-blue-50 text-xs font-medium"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-blue-600 text-blue-700 hover:bg-blue-50 text-xs font-medium"
                     >
+                      <FiEye className="w-3.5 h-3.5" />
                       View
                     </a>
                   ) : null}
@@ -87,8 +88,9 @@ export default function MissingSalaryModal({
                   {row.salaryHref ? (
                     <a
                       href={row.salaryHref}
-                      className="px-3 py-1.5 rounded-md border border-blue-600 text-blue-700 hover:bg-blue-50 text-xs font-medium"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-blue-600 text-blue-700 hover:bg-blue-50 text-xs font-medium"
                     >
+                      <FiEye className="w-3.5 h-3.5" />
                       View
                     </a>
                   ) : null}

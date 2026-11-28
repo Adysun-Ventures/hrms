@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from '@/lib/navigation';
-import { FiUser, FiMail, FiPhone, FiSave, FiX } from 'react-icons/fi';
+import { FiCheckCircle, FiMail, FiPhone, FiUser, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/context/AuthContext';
 import toast, { Toaster } from 'react-hot-toast';
@@ -172,8 +172,8 @@ export default function EditProfilePage() {
           backButton={{ href: '/profile', label: 'Back' }}
           actionButtons={[
             {
-              label: isSubmitting ? 'Saving...' : 'Save Changes',
-              icon: <FiSave />,
+              label: isSubmitting ? 'Saving...' : 'Save',
+              icon: <FiCheckCircle />,
               variant: 'primary' as const,
               onClick: handleSubmit,
               disabled: !hasChanges || isSubmitting
@@ -282,14 +282,15 @@ export default function EditProfilePage() {
                 type="button"
                 onClick={handleCancel}
                 disabled={isSubmitting}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 border border-gray-300 rounded-full text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
+                <FiX className="w-4 h-4" />
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!hasChanges || isSubmitting}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                className="px-6 py-2 bg-green-600 text-white rounded-full hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
               >
                 {isSubmitting ? (
                   <>
@@ -298,8 +299,8 @@ export default function EditProfilePage() {
                   </>
                 ) : (
                   <>
-                    <FiSave className="w-4 h-4 mr-2" />
-                    Save Changes
+                    <FiCheckCircle className="w-4 h-4 mr-2" />
+                    Save
                   </>
                 )}
               </button>

@@ -2,9 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from '@/lib/navigation';
 import Link from '@/lib/link';
-import { FiArrowLeft, FiEdit, FiBriefcase, FiMapPin, FiTrendingUp, FiDownload } from 'react-icons/fi';
-import { FaRupeeSign, FaSyncAlt } from "react-icons/fa";
-import { FaTimes } from 'react-icons/fa';
+import { FaRupeeSign, FaTimes } from 'react-icons/fa';
+import { FiBriefcase, FiChevronLeft, FiDownload, FiEdit, FiMapPin, FiRefreshCw, FiTrendingUp, FiUserMinus } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import toast, { Toaster } from 'react-hot-toast';
@@ -519,9 +518,9 @@ export default function EmploymentViewPage() {
         <div className="mt-4">
           <Link
             href={isEmployeeUser ? '/employee-dashboard' : '/employments'}
-            className="text-blue-600 hover:underline flex items-center gap-1"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
           >
-            <FiArrowLeft size={16} /> Back
+            <FiChevronLeft size={16} /> Back
           </Link>
         </div>
       </Layout>
@@ -543,9 +542,9 @@ export default function EmploymentViewPage() {
         <div className="mt-4">
           <Link
             href={isEmployeeUser ? '/employee-dashboard' : '/employments'}
-            className="text-blue-600 hover:underline flex items-center gap-1"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
           >
-            <FiArrowLeft size={16} /> Back
+            <FiChevronLeft size={16} /> Back
           </Link>
         </div>
       </Layout>
@@ -593,7 +592,7 @@ export default function EmploymentViewPage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           backButton={{
@@ -1438,7 +1437,7 @@ export default function EmploymentViewPage() {
             <>
               <div className="mb-6">
                 <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <FiBriefcase className="mr-2" /> Resignation Information
+                  <FiUserMinus className="mr-2" /> Resignation Information
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

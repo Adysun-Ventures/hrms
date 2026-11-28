@@ -113,51 +113,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return Number.isNaN(d.getTime()) ? 0 : d.getTime();
   };
 
-  const isEmployeeTerminated = async (employeeId: string): Promise<boolean> => {
+  /** Latest employment's `employeeStatus` ('terminated' | 'exited' | ''), one query for both checks. */
+  const getLatestEmploymentStatus = async (employeeId: string): Promise<string> => {
     try {
-      if (!employeeId) return false;
+      if (!employeeId) return '';
       const employmentSnap = await getDocs(
         query(collection(db, 'employments'), where('employeeId', '==', employeeId))
       );
-      if (employmentSnap.empty) return false;
-
       const rows = employmentSnap.docs.map((d) => d.data() as any);
       rows.sort((a, b) => {
         const aMs = toDateMs(a?.updatedAt) || toDateMs(a?.startDate || a?.joiningDate);
         const bMs = toDateMs(b?.updatedAt) || toDateMs(b?.startDate || b?.joiningDate);
         return bMs - aMs;
       });
-
-      const latest = rows[0] || {};
-      const status = String(latest?.employeeStatus || '').trim().toLowerCase();
-      return status === 'terminated';
+      return String(rows[0]?.employeeStatus || '').trim().toLowerCase();
     } catch (error) {
-      console.error('Failed to evaluate employee termination status:', error);
-      return false;
-    }
-  };
-
-  const isEmployeeExitedStatus = async (employeeId: string): Promise<boolean> => {
-    try {
-      if (!employeeId) return false;
-      const employmentSnap = await getDocs(
-        query(collection(db, 'employments'), where('employeeId', '==', employeeId))
-      );
-      if (employmentSnap.empty) return false;
-
-      const rows = employmentSnap.docs.map((d) => d.data() as any);
-      rows.sort((a, b) => {
-        const aMs = toDateMs(a?.updatedAt) || toDateMs(a?.startDate || a?.joiningDate);
-        const bMs = toDateMs(b?.updatedAt) || toDateMs(b?.startDate || b?.joiningDate);
-        return bMs - aMs;
-      });
-
-      const latest = rows[0] || {};
-      const status = String(latest?.employeeStatus || '').trim().toLowerCase();
-      return status === 'exited';
-    } catch (error) {
-      console.error('Failed to evaluate employee exited status:', error);
-      return false;
+      console.error('Failed to evaluate employee employment status:', error);
+      return '';
     }
   };
 
@@ -254,18 +226,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } else if (role === 'employee' && fbUser && hasCookie('employeeSessionId')) {
           const snap = await getDoc(doc(db, 'employees', fbUser.uid));
           if (snap.exists()) {
-            const [terminated, exited] = await Promise.all([
-              isEmployeeTerminated(fbUser.uid),
-              isEmployeeExitedStatus(fbUser.uid),
-            ]);
-            if (!terminated) {
+            const status = await getLatestEmploymentStatus(fbUser.uid);
+            if (status !== 'terminated') {
               const safe = toEmployeeSession(fbUser.uid, snap.data());
               localStorage.setItem('employeeSessionId', fbUser.uid);
               localStorage.setItem('employeeData', JSON.stringify(safe));
               setCurrentEmployee(safe);
               setCurrentAdmin(null);
               setCurrentUserData(safe);
-              setIsEmployeeExited(exited);
+              setIsEmployeeExited(status === 'exited');
               restored = true;
             }
           }
@@ -319,6 +288,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const tick = () => {
+      if (document.hidden) return; // background tabs don't need a heartbeat write every 30s
       const adminLogId = localStorage.getItem('adminLoginLogId') || '';
       const employeeLogId = localStorage.getItem('employeeLoginLogId') || '';
       if (adminLogId) touchLoginLog(adminLogId);
@@ -405,7 +375,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setCurrentEmployee(safeEmployee);
       setCurrentAdmin(null);
       setCurrentUserData(safeEmployee);
-      setIsEmployeeExited(await isEmployeeExitedStatus(userData.id));
+      setIsEmployeeExited((await getLatestEmploymentStatus(userData.id)) === 'exited');
       return { employee: safeEmployee, userType: 'employee' };
     } catch (error) {
       console.error('Error during credential sign in:', error);

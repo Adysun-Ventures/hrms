@@ -1,8 +1,8 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from '@/lib/navigation';
-import { FiEdit, FiTrash2, FiEye } from 'react-icons/fi';
-import { FaRegSquarePlus } from 'react-icons/fa6';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiEdit, FiEye, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import toast, { Toaster } from 'react-hot-toast';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -11,7 +11,6 @@ import TableHeader from '@/components/ui/TableHeader';
 import Pagination from '@/components/ui/Pagination';
 import { useEmployments, useDeleteEmployment } from '@/hooks/useEmployments';
 import { useEmployees } from '@/hooks/useEmployees';
-import { FaRupeeSign } from "react-icons/fa";
 
 
 export default function EmploymentsPage() {
@@ -247,7 +246,7 @@ export default function EmploymentsPage() {
             {
               label: 'Add Employment',
               href: employeeIdFilter ? `/employments/add?employeeId=${employeeIdFilter}` : '/employments/add',
-              icon: <FaRegSquarePlus />,
+              icon: <FiPlus />,
               variant: 'success'
             }
           ]}
@@ -258,8 +257,9 @@ export default function EmploymentsPage() {
             <p>Failed to load employments. Please try refreshing the page.</p>
             <button 
               onClick={() => refetch()}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-600 bg-white text-blue-600 hover:bg-blue-50"
             >
+              <FiRefreshCw className="w-4 h-4" />
               Retry
             </button>
           </div>
@@ -350,16 +350,18 @@ export default function EmploymentsPage() {
                         <div className="flex items-center justify-center space-x-2">
                           <button
                             onClick={() => confirmDelete(employment.id)}
-                            className="text-red-600 hover:text-red-900"
+                            className="inline-flex items-center gap-1 px-3 py-1 text-sm rounded-full bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
                             disabled={deleteEmploymentMutation.isPending}
                           >
+                            <FiTrash2 className="w-4 h-4" />
                             {deleteEmploymentMutation.isPending ? 'Deleting...' : 'Confirm'}
                           </button>
                           <button
                             onClick={cancelDelete}
-                            className="text-gray-600 hover:text-gray-900"
+                            className="inline-flex items-center gap-1 px-3 py-1 text-sm rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                             disabled={deleteEmploymentMutation.isPending}
                           >
+                            <FiX className="w-4 h-4" />
                             Cancel
                           </button>
                         </div>

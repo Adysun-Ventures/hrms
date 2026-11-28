@@ -7,13 +7,13 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import { addEmployee } from '@/utils/firebaseUtils';
 import { getAdminDataForAudit, checkUserByPhone, validatePANFormat, checkPANExistsAnywhere } from '@/utils/firebaseUtils';
 import { Employee } from '@/types';
-import { FiCheckCircle, FiX, FiPlus, FiEye, FiEyeOff } from 'react-icons/fi';
+import { FaBroom } from 'react-icons/fa6';
+import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiX } from 'react-icons/fi';
 import Link from '@/lib/link';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
-import { FaBroom } from 'react-icons/fa6';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 
@@ -1174,7 +1174,7 @@ export default function AddEmployeePage() {
                         <button
                           type="button"
                           onClick={addEducationEntry}
-                          className="p-2 bg-green-100 text-green-600 rounded-full hover:bg-green-200 transition-colors"
+                          className="p-2 bg-white text-green-600 rounded-full hover:bg-green-50 transition-colors border border-green-300"
                           title={`Add ${getNextEntryType() === '12th' ? '12th Standard' : 'Diploma'} entry`}
                         >
                           <FiPlus className="w-4 h-4" />
@@ -1186,7 +1186,7 @@ export default function AddEmployeePage() {
                         <button
                           type="button"
                           onClick={() => removeEducationEntry(entry.id)}
-                          className="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors"
+                          className="p-2 bg-white text-red-600 rounded-full hover:bg-red-50 transition-colors border border-red-300"
                           title="Remove this entry"
                         >
                           <FiX className="w-4 h-4" />

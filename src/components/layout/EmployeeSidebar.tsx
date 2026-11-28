@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import Link from '@/lib/link';
 import { usePathname } from '@/lib/navigation';
-import { FiUser, FiMenu, FiX, FiHome, FiFileText, FiBriefcase, FiInfo, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiBriefcase, FiChevronsLeft, FiChevronsRight, FiFileText, FiHome, FiInfo, FiMenu, FiUser, FiX } from 'react-icons/fi';
 import { useSidebarCollapse } from '@/hooks/useSidebarCollapse';
 
 const EmployeeSidebar = () => {
@@ -83,7 +84,7 @@ const EmployeeSidebar = () => {
     {
       path: '/employee/my-salary',
       name: 'My Salaries',
-      icon: <FiFileText className="w-5 h-5 shrink-0" />
+      icon: <FaRupeeSign className="w-5 h-5 shrink-0" />
     },
     {
       path: '/employee/documents',

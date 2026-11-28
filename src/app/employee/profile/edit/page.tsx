@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from '@/lib/navigation';
 import { useForm, Controller } from 'react-hook-form';
-import { FiCheckCircle, FiX, FiPlus } from 'react-icons/fi';
+import { FaBroom } from 'react-icons/fa6';
+import { FiCheckCircle, FiPlus, FiRefreshCw, FiX } from 'react-icons/fi';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth, withoutSecrets } from '@/context/AuthContext';
 import toast, { Toaster } from 'react-hot-toast';
@@ -12,8 +13,6 @@ import { Employee, Employment } from '@/types';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
-import { FaSyncAlt } from 'react-icons/fa';
-import { FaBroom } from 'react-icons/fa6';
 
 
 interface EmploymentFormData extends Omit<Employment, 'id' | 'benefits' | 'relievingCtc'> {
@@ -407,7 +406,7 @@ export default function EditEmployeeProfilePage() {
                         className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
                         aria-label="Reload"
                       >
-                        <FaSyncAlt size={14} />
+                        <FiRefreshCw size={14} />
                       </button>
                     }
                     backButton={{
@@ -416,7 +415,7 @@ export default function EditEmployeeProfilePage() {
                     }}
                     actionButtons={[
                         {
-                            label: isSubmitting ? 'Saving...' : 'Save Changes',
+                            label: isSubmitting ? 'Saving...' : 'Save',
                             icon: <FiCheckCircle />,
                             variant: 'success',
                             onClick: handleTopSaveClick,
@@ -850,7 +849,7 @@ export default function EditEmployeeProfilePage() {
                                                 <button
                                                     type="button"
                                                     onClick={addEducationEntry}
-                                                    className="p-2 bg-green-100 text-green-600 rounded-full hover:bg-green-200 transition-colors"
+                                                    className="p-2 bg-white text-green-600 rounded-full hover:bg-green-50 transition-colors border border-green-300"
                                                     title={`Add ${getNextEntryType() === '12th' ? '12th Standard' : 'Diploma'} entry`}
                                                 >
                                                     <FiPlus className="w-4 h-4" />
@@ -862,7 +861,7 @@ export default function EditEmployeeProfilePage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => removeEducationEntry(entry.id)}
-                                                    className="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors"
+                                                    className="p-2 bg-white text-red-600 rounded-full hover:bg-red-50 transition-colors border border-red-300"
                                                     title="Remove this entry"
                                                 >
                                                     <FiX className="w-4 h-4" />
@@ -1253,7 +1252,7 @@ export default function EditEmployeeProfilePage() {
                         <button
                             type="button"
                             onClick={handleCancel}
-                            className="px-6 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors flex items-center gap-2"
+                            className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                             disabled={isSubmitting}
                         >
                             <FiX className="w-4 h-4" />
@@ -1265,7 +1264,7 @@ export default function EditEmployeeProfilePage() {
                             disabled={isSubmitting}
                         >
                             <FiCheckCircle className="w-4 h-4" />
-                            {isSubmitting ? 'Saving...' : 'Save Changes'}
+                            {isSubmitting ? 'Saving...' : 'Save'}
                         </button>
                     </div>
                 </form>

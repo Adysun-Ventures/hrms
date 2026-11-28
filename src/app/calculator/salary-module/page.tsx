@@ -132,27 +132,16 @@ export default function SalaryModulePage() {
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-sm font-medium text-gray-700">Variable Pay</label>
                 <div className="flex items-center gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setVariablePay(60000)}
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    60 K
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVariablePay(80000)}
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    80 K
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVariablePay(100000)}
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    1 L
-                  </button>
+                  {[60000, 70000, 80000, 90000, 100000].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setVariablePay(v)}
+                      className="text-blue-600 hover:text-blue-700 underline"
+                    >
+                      {v === 100000 ? '1 L' : `${v / 1000} K`}
+                    </button>
+                  ))}
                 </div>
               </div>
               <input

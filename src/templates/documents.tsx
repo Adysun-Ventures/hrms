@@ -1,5 +1,6 @@
 import React from 'react';
-import { FiClipboard, FiFile, FiFileText } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiAward, FiBriefcase, FiCalendar, FiCheckSquare, FiTrendingUp, FiUserCheck, FiUserMinus, FiUserPlus } from 'react-icons/fi';
 
 export type DocumentRole = 'admin' | 'employee';
 
@@ -12,8 +13,7 @@ export type DocumentTemplateKey =
   | 'relieving-letter'
   | 'increment-letter'
   | 'experience-letter'
-  | 'fnf-certificate'
-  | 'form-16';
+  | 'fnf-certificate';
 
 export type DocumentTemplate = {
   key: DocumentTemplateKey;
@@ -35,7 +35,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/offer-letter',
     employeeHref: '/employee/documents/offer-letter',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiUserPlus size={24} />,
   },
   {
     key: 'appointment-letter',
@@ -44,7 +44,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/appointment-letter',
     employeeHref: '/employee/documents/appointment-letter',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiBriefcase size={24} />,
   },
   {
     key: 'resignation-mail',
@@ -53,7 +53,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/resignation-mail',
     employeeHref: '/employee/documents/resignation-mail',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiUserMinus size={24} />,
   },
   {
     key: 'lwd-confirmation-mail',
@@ -62,7 +62,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/lwd-confirmation-mail',
     employeeHref: '/employee/documents/lwd-confirmation-mail',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiCalendar size={24} />,
   },
   {
     key: 'salary-slip',
@@ -71,7 +71,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/salary-slip',
     employeeHref: '/employee/documents/salary-slips',
     roles: ['admin', 'employee'],
-    icon: <FiFile size={24} />,
+    icon: <FaRupeeSign size={24} />,
   },
   {
     key: 'relieving-letter',
@@ -80,7 +80,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/relieving-letter',
     employeeHref: '/employee/documents/relieving-letter',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiUserCheck size={24} />,
   },
   {
     key: 'increment-letter',
@@ -89,7 +89,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/increment-letter',
     employeeHref: '/employee/documents/increment-letter',
     roles: ['admin', 'employee'],
-    icon: <FiClipboard size={24} />,
+    icon: <FiTrendingUp size={24} />,
   },
   {
     key: 'experience-letter',
@@ -98,7 +98,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/experience-letter',
     employeeHref: '/employee/documents/experience-letter',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiAward size={24} />,
   },
   {
     key: 'fnf-certificate',
@@ -107,16 +107,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
     adminHref: '/dashboard/documents/v2/fnf-certificate',
     employeeHref: '/employee/documents/fnf-certificate',
     roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
-  },
-  {
-    key: 'form-16',
-    title: 'Form 16',
-    description: 'Generate and manage Form 16 documents',
-    adminHref: '/dashboard/documents/v2/form-16',
-    employeeHref: '/employee/documents/form-16',
-    roles: ['admin', 'employee'],
-    icon: <FiFileText size={24} />,
+    icon: <FiCheckSquare size={24} />,
   },
 ];
 

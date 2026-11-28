@@ -1,6 +1,7 @@
 
 import { useState, useRef, useEffect } from 'react';
-import { FiLogOut, FiUser, FiChevronDown, FiFileText, FiBriefcase } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiBriefcase, FiChevronDown, FiLogOut, FiUser } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from '@/lib/navigation';
 import { toTitleCase } from '@/utils/stringUtils';
@@ -166,7 +167,7 @@ const Header = () => {
                     <FiBriefcase className="w-4 h-4" /> My Employment
                   </button>
                   <button onClick={() => go('/employee/my-salary')} className={menuItem}>
-                    <FiFileText className="w-4 h-4" /> My Salaries
+                    <FaRupeeSign className="w-4 h-4" /> My Salaries
                   </button>
                 </>
               )}

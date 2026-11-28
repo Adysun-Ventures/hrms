@@ -5,6 +5,7 @@ import { HEADER_FOOTER_FONT_FAMILY } from "@/components/pdf/documentFont";
 const GlobalPDFFooter = () => {
   return (
     <View
+      fixed
       style={{
         position: "absolute",
         bottom: 20,

@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from '@/lib/navigation';
 import Link from '@/lib/link';
-import { FiArrowLeft, FiDownload, FiEdit } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiChevronLeft, FiDownload, FiEdit, FiRefreshCw } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { Salary } from '@/types';
 import { formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
@@ -12,7 +13,6 @@ import { useEmployeeSelfSalariesByEmployee, useSalary } from '@/hooks/useSalarie
 import { getAdminNameById, getEmployeeNameById, getEmploymentsByEmployee } from '@/utils/firebaseUtils';
 import toast, { Toaster } from 'react-hot-toast';
 import { useSearchParams } from '@/lib/navigation';
-import { FaRupeeSign, FaSyncAlt } from "react-icons/fa";
 import { useAuth } from '@/context/AuthContext';
 import { pdf } from '@react-pdf/renderer';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
@@ -276,9 +276,9 @@ export default function SalaryViewPage() {
         <div className="mt-4">
           <Link 
             href={isEmployeeView ? '/employee/my-salary' : (employeeId ? `/salaries?employeeId=${employeeId}` : '/salaries')} 
-            className="text-blue-600 hover:underline flex items-center gap-1"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
           >
-            <FiArrowLeft size={16} /> Back to {employeeId ? `${employeeName}'s Salaries` : 'Salaries'}
+            <FiChevronLeft size={16} /> Back to {employeeId ? `${employeeName}'s Salaries` : 'Salaries'}
           </Link>
         </div>  
       </DashboardLayout>
@@ -341,7 +341,7 @@ export default function SalaryViewPage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           backButton={{ 

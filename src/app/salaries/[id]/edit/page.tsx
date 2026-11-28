@@ -2,8 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from '@/lib/navigation';
 import { Controller, useForm } from 'react-hook-form';
-import { FiArrowLeft, FiCheckCircle, FiX } from 'react-icons/fi';
-import { FaSyncAlt } from 'react-icons/fa';
+import { FiCheckCircle, FiChevronLeft, FiRefreshCw, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import TableHeader from '@/components/ui/TableHeader';
@@ -513,9 +512,9 @@ export default function EditSalaryPage() {
         <div className="mt-4">
           <Link 
             href={isEmployeeUser ? '/employee/my-salary' : (employeeId ? `/salaries?employeeId=${employeeId}` : '/salaries')} 
-            className="text-blue-600 hover:underline flex items-center gap-1"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
           >
-            <FiArrowLeft size={16} /> Back to {isEmployeeUser ? 'My Salary' : (employeeId ? `${employeeId}'s Salaries` : 'Salaries')}
+            <FiChevronLeft size={16} /> Back to {isEmployeeUser ? 'My Salary' : (employeeId ? `${employeeId}'s Salaries` : 'Salaries')}
           </Link>
         </div>
       </Layout>
@@ -572,7 +571,7 @@ export default function EditSalaryPage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           backButton={{ 

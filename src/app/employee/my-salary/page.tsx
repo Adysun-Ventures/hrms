@@ -7,9 +7,8 @@ import { useEmployeeSelfSalariesByEmployee } from '@/hooks/useSalaries';
 import TableHeader from '@/components/ui/TableHeader';
 import Pagination from '@/components/ui/Pagination';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { FiDownload, FiEdit, FiEye } from 'react-icons/fi';
-import { FaRupeeSign, FaSyncAlt } from 'react-icons/fa';
-import { FaRegSquarePlus } from 'react-icons/fa6';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiDownload, FiEdit, FiEye, FiPlus, FiRefreshCw } from 'react-icons/fi';
 import { Toaster } from 'react-hot-toast';
 import { pdf } from '@react-pdf/renderer';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
@@ -369,7 +368,7 @@ export default function EmployeeMySalaryPage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           total={filteredSalaries.length}
@@ -383,7 +382,7 @@ export default function EmployeeMySalaryPage() {
           actionButtons={[
             {
               label: 'Create Salary',
-              icon: <FaRegSquarePlus className="w-4 h-4" />,
+              icon: <FiPlus className="w-4 h-4" />,
               variant: 'success',
               pill: true,
               onClick: () => router.push('/salaries/add?from=employee'),

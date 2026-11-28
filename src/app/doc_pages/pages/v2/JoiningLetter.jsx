@@ -13,9 +13,7 @@ import {
   Image,
 } from "@react-pdf/renderer";
 
-import { db } from "@/firebase/config";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { fetchDocEmployees } from '@/utils/document';
+import { fetchDocEmployees, fetchDocEmploymentsFor } from '@/utils/document';
 import toast, { Toaster } from "react-hot-toast";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
@@ -423,9 +421,9 @@ export default function JoiningLetterV2() {
   const getEmploymentForEmployee = async (employeeId) => {
     if (!employeeId) return null;
     if (employments[employeeId]) return employments[employeeId];
-    const qSnap = await getDocs(query(collection(db, "employments"), where("employeeId", "==", employeeId)));
-    if (qSnap.empty) return null;
-    const nextEmployment = qSnap.docs[0].data();
+    const rows = await fetchDocEmploymentsFor(employeeId, selfEmployeeId);
+    if (!rows.length) return null;
+    const nextEmployment = rows[0];
     setEmployments((prev) => ({ ...prev, [employeeId]: nextEmployment }));
     return nextEmployment;
   };

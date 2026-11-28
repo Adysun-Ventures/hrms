@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { dirOf, toRoutePath } from '@/lib/routes';
 import { isProtected } from '@/components/auth/SessionGate';
+import { computeCtcBreakdown } from '@/components/pdf/CtcBreakdownTable';
 import { isExternal } from '@/lib/link';
 import { trimTrailingSlash } from '@/lib/navigation';
 
@@ -24,8 +25,8 @@ describe('route table (same keys main.tsx gets from import.meta.glob)', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it('has the 42 screens (41 + Statements)', () => {
-    expect(paths.length).toBe(42);
+  it('has the 41 screens (40 + Statements)', () => {
+    expect(paths.length).toBe(41);
     for (const p of ['/login', '/dashboard', '/employee-dashboard', '/employees/:id', '/employments/:id/edit', '/salaries/:id/edit', '/employee/documents/:doc', '/dashboard/documents/v2/lwd-confirmation-mail', '/emp_details/:emp_id', '/statements']) {
       expect(paths).toContain(p);
     }
@@ -63,5 +64,35 @@ describe('Link / navigation helpers', () => {
     expect(trimTrailingSlash('/employees/')).toBe('/employees');
     expect(trimTrailingSlash('/employees')).toBe('/employees');
     expect(trimTrailingSlash('/')).toBe('/');
+  });
+});
+
+describe('computeCtcBreakdown (offer + increment letter breakup)', () => {
+  it('splits revised CTC so gross + variable = CTC, with PF on capped basic', () => {
+    const c = computeCtcBreakdown({ joiningCtc: 600000, joiningVariablePay: 60000 }, true);
+    expect(c.grossA + c.variableAnnual).toBe(600000);
+    expect(c.basicM).toBe(22500);
+    expect(c.pfM).toBe(1800); // 12% of min(22500, 15000)
+    expect(c.netM).toBe(c.grossM - 200 - 1800);
+    expect(c.ptA).toBe(2500);
+    expect(c.netA).toBe(c.grossA - 2500 - 21600);
+    expect(computeCtcBreakdown({ joiningCtc: 600000 }, false).pfM).toBe(0);
+  });
+});
+
+describe('getLatestIncrement (increment letter current CTC)', () => {
+  it('picks the latest dated increment, ignoring the undated joining-CTC placeholder', async () => {
+    const { getLatestIncrement } = await import('@/app/doc_pages/pages/v2/AppraisalLetter.jsx');
+    const employment = {
+      joiningCtc: 500000,
+      incrementedCtc: 500000,
+      increments: [
+        { incrementDate: '', incrementedCtc: 500000 },
+        { incrementDate: '2026-04-01', incrementedCtc: 650000 },
+        { incrementDate: '2025-04-01', incrementedCtc: 560000 },
+      ],
+    };
+    expect(getLatestIncrement(employment)?.incrementedCtc).toBe(650000);
+    expect(getLatestIncrement({ joiningCtc: 500000 })).toBeNull();
   });
 });

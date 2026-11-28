@@ -64,3 +64,53 @@ export const monthNumberToShortName = (month: number): string => {
   return MONTH_SHORT_NAMES[month - 1];
 };
 
+
+export type MonthStatus = 'paid' | 'missing' | 'pending' | 'none';
+
+type PeriodSource = {
+  joiningDate?: string;
+  startDate?: string;
+  endDate?: string;
+  lastWorkingDate?: string;
+  isResignation?: boolean;
+};
+
+/**
+ * Per-month salary status across all employments, keyed `${year}-${month}`.
+ * The current month is `pending` (salaries are entered after month end).
+ */
+export const salaryMonthStatus = (
+  employments: PeriodSource[],
+  paid: YearMonth[],
+  now = new Date()
+): { years: number[]; status: Map<string, MonthStatus> } => {
+  const paidSet = new Set(paid.map(toMonthKey));
+  const status = new Map<string, MonthStatus>();
+  const curKey = toMonthKey({ year: now.getFullYear(), month: now.getMonth() + 1 });
+  let minYear = Infinity;
+  let maxYear = -Infinity;
+
+  for (const e of employments) {
+    const start = new Date(e.joiningDate || e.startDate || '');
+    if (Number.isNaN(start.getTime())) continue;
+    const endRaw = e.isResignation ? e.lastWorkingDate || e.endDate : '';
+    const end = endRaw && !Number.isNaN(new Date(endRaw).getTime()) ? new Date(endRaw) : now;
+    for (const m of getAllMonths(start, end < now ? end : now)) {
+      const key = toMonthKey(m);
+      status.set(key, paidSet.has(key) ? 'paid' : key === curKey ? 'pending' : 'missing');
+      minYear = Math.min(minYear, m.year);
+      maxYear = Math.max(maxYear, m.year);
+    }
+  }
+  // Salaries recorded outside any employment window still count as paid.
+  for (const m of paid) {
+    status.set(toMonthKey(m), 'paid');
+    minYear = Math.min(minYear, m.year);
+    maxYear = Math.max(maxYear, m.year);
+  }
+
+  const years = Number.isFinite(minYear)
+    ? Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i)
+    : [];
+  return { years, status };
+};

@@ -66,27 +66,29 @@ textarea {
   color: #000000 !important;
 }
 
-/* Custom input styling */
-input[type="text"],
-input[type="tel"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="date"],
-select,
-textarea {
-  @apply border-gray-300 rounded-md shadow-sm text-black;
-}
+/* Default field styling. In @layer base so per-field utilities (rounded-full, borders) win. */
+@layer base {
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    @apply border-gray-300 rounded-md shadow-sm text-black;
+  }
 
-input[type="text"]:focus,
-input[type="tel"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus,
-input[type="number"]:focus,
-input[type="date"]:focus,
-select:focus,
-textarea:focus {
-  @apply ring-2 ring-blue-500 border-blue-500 outline-none;
+  input[type="text"]:focus,
+  input[type="tel"]:focus,
+  input[type="email"]:focus,
+  input[type="password"]:focus,
+  input[type="number"]:focus,
+  input[type="date"]:focus,
+  select:focus,
+  textarea:focus {
+    @apply ring-2 ring-blue-500 border-blue-500 outline-none;
+  }
 }
 
 /* ================================================================
@@ -110,6 +112,16 @@ textarea:focus {
 }
 .app-shell .rounded { border-radius: var(--radius-md); }
 
+/* Pill buttons everywhere in the shell (unlayered, so it beats rounded-md utilities).
+   Skips document capture areas, attached/segmented controls and underline tabs. */
+.app-shell :is(button, [role="button"], a[class*="px-"][class*="border"], a[class*="px-"][class*="bg-"]):not(
+  .tw-default *, .document-container *, .rounded-none,
+  [class*="rounded-l-"], [class*="rounded-r-"], [class*="rounded-t-"], [class*="rounded-b-"],
+  [class*="rounded-tl"], [class*="rounded-tr"], [class*="rounded-bl"], [class*="rounded-br"], [class*="border-b-2"]
+) {
+  border-radius: 9999px;
+}
+
 @layer base {
   .app-shell :is(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
     border-radius: var(--radius-md);
@@ -125,6 +137,11 @@ textarea:focus {
 }
 .app-shell * { backdrop-filter: none !important; }
 html:has(.app-shell) { scroll-behavior: auto; }
+
+/* iOS Safari zooms into fields under 16px on focus; keep touch devices at 16px. */
+@media (pointer: coarse) {
+  .app-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+}
 
 /* Keyboard-only focus ring in brand blue (replaces orange outline on every click). */
 .app-shell :is(button, a, input, textarea, select):focus { outline: none; }

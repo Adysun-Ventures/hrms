@@ -1,11 +1,9 @@
 
 import React, { useState, useEffect } from "react";
 import Link from '@/lib/link';
-import { FiArrowLeft, FiDownload, FiX } from 'react-icons/fi';
+import { FiChevronLeft, FiDownload, FiX } from 'react-icons/fi';
 import { PDFViewer, PDFDownloadLink, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
-import { db } from '@/firebase/config';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { fetchDocEmployees } from '@/utils/document';
+import { fetchDocEmployees, fetchDocEmployments } from '@/utils/document';
 import { CompanyHeader, Watermark } from '@/components/pdf/PDFComponents';
 import { numberToWords } from '@/components/pdf/SalaryUtils';
 import toast, { Toaster } from 'react-hot-toast';
@@ -681,14 +679,9 @@ function SalarySlipGeneratorV2() {
       setCandidates(visible);
 
       const empMap = {};
-      for (const emp of visible) {
-        const q = query(collection(db, 'employments'), where('employeeId', '==', emp.id));
-        const eSnap = await getDocs(q);
-        if (!eSnap.empty) {
-          const rows = eSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          rows.sort((a,b)=> new Date(b.startDate)-new Date(a.startDate));
-          empMap[emp.id] = rows[0];
-        }
+      for (const e of await fetchDocEmployments(selfEmployeeId)) {
+        const cur = empMap[e.employeeId];
+        if (!cur || new Date(e.startDate) - new Date(cur.startDate) > 0) empMap[e.employeeId] = e;
       }
       setEmployments(empMap);
 
@@ -1017,7 +1010,7 @@ return (
           href={selfEmployeeId ? "/employee/documents" : "/dashboard/documents"}
           className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-full text-gray-700 hover:bg-gray-50 transition-colors"
         >
-          <FiArrowLeft size={16} /> Back
+          <FiChevronLeft size={16} /> Back
         </Link>
 
         <h2 className="text-xl font-bold text-gray-800">

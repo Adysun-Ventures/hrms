@@ -14,7 +14,6 @@ const DOCS: Record<string, { type: string; title: string }> = {
   'increment-letter': { type: 'v2/increment-letter', title: 'Increment Letter' },
   'experience-letter': { type: 'v2/experience-letter', title: 'Experience Letter' },
   'fnf-certificate': { type: 'v2/fnf-certificate', title: 'FNF Certificate' },
-  'form-16': { type: 'v2/form-16', title: 'Form 16' },
 };
 
 export default function EmployeeDocumentPage() {

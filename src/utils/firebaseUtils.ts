@@ -1,7 +1,15 @@
-import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, getDoc, query, where, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, getDoc, query, where, orderBy, limit, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { toTitleCase } from './stringUtils';
 import { apiPost, isAdminSession } from './api';
+import { getQueryClient } from '@/lib/queryClient';
+import { queryKeys } from '@/lib/queryKeys';
+
+/** Every write goes through here, so cached lists (long staleTime) never show pre-write data. */
+const markStale = (...roots: ('employees' | 'employments' | 'salaries')[]) => {
+  const qc = getQueryClient();
+  roots.forEach((r) => qc.invalidateQueries({ queryKey: [r] }));
+};
 
 /** Passwords live server-side (credentials/{uid}, hashed); never in Firestore docs the browser reads. */
 export const setUserPassword = (uid: string, password: string) =>
@@ -364,6 +372,7 @@ export const addEmployee = async (employeeData: Omit<Employee, 'id'>) => {
     const sanitizedData = sanitizeForFirestore(employeeDataWithPassword);
     
     const docRef = await addDoc(collection(db, 'employees'), sanitizedData);
+    markStale('employees');
     await setUserPassword(docRef.id, initialPassword || '1234');
     
     
@@ -403,6 +412,7 @@ export const updateEmployee = async (id: string, employeeData: Partial<Employee>
     
     const employeeRef = doc(db, 'employees', id);
     await updateDoc(employeeRef, sanitizedData);
+    markStale('employees');
     
     return { id, ...updateDataWithAudit };
   } catch (error) {
@@ -431,6 +441,7 @@ export const deleteEmployee = async (id: string) => {
         batch.delete(ref);
       }
       await batch.commit();
+      markStale('employees', 'employments', 'salaries');
     }
 
     return true;
@@ -529,6 +540,7 @@ export const addEmployment = async (employmentData: Omit<Employment, 'id'>) => {
   try {
     const sanitizedData = sanitizeForFirestore(employmentData);
     const docRef = await addDoc(collection(db, 'employments'), sanitizedData);
+    markStale('employments');
     return { id: docRef.id, ...sanitizedData };
   } catch (error) {
     console.error('Error adding employment:', error);
@@ -555,6 +567,7 @@ export const updateEmployment = async (id: string, employmentData: Partial<Emplo
     
     const employmentRef = doc(db, 'employments', id);
     await updateDoc(employmentRef, sanitizedData);
+    markStale('employments');
     
     return { id, ...updateDataWithAudit };
   } catch (error) {
@@ -566,6 +579,7 @@ export const updateEmployment = async (id: string, employmentData: Partial<Emplo
 export const deleteEmployment = async (id: string) => {
   try {
     await deleteDoc(doc(db, 'employments', id));
+    markStale('employments');
     return true;
   } catch (error) {
     console.error('Error deleting employment:', error);
@@ -873,7 +887,23 @@ export const getEmployeeDataForAudit = () => {
  * @param adminId - The admin ID to look up
  * @returns Admin name or 'Unknown Admin' if not found
  */
-export const getAdminNameById = async (adminId: string): Promise<string> => {
+/** Audit-trail names: memoised per session (every screen showing created/updated-by re-asked per render). */
+export const getAdminNameById = (adminId: string): Promise<string> =>
+  getQueryClient().fetchQuery({ queryKey: ['actorName', 'admin', adminId], queryFn: () => readAdminName(adminId), staleTime: (q) => (q.state.data === 'Unknown Admin' ? 0 : Infinity) });
+
+export const getEmployeeNameById = (employeeId: string): Promise<string> => {
+  const cached = getQueryClient()
+    .getQueryData<Employee[]>(queryKeys.employees.list())
+    ?.find((e) => e.id === employeeId);
+  if (cached?.name) return Promise.resolve(cached.name);
+  return getQueryClient().fetchQuery({
+    queryKey: ['actorName', 'employee', employeeId],
+    queryFn: () => readEmployeeName(employeeId),
+    staleTime: (q) => (q.state.data === 'Unknown Employee' ? 0 : 30 * 60 * 1000),
+  });
+};
+
+const readAdminName = async (adminId: string): Promise<string> => {
   try {
     if (!adminId) return 'Unknown Admin';
     if (!(await isAdminSession())) {
@@ -900,7 +930,7 @@ export const getAdminNameById = async (adminId: string): Promise<string> => {
  * @param employeeId - The employee ID to look up
  * @returns Employee name or 'Unknown Employee' if not found
  */
-export const getEmployeeNameById = async (employeeId: string): Promise<string> => {
+const readEmployeeName = async (employeeId: string): Promise<string> => {
   try {
     if (!employeeId) return 'Unknown Employee';
     if (!(await isAdminSession())) {
@@ -950,6 +980,7 @@ export const addSalary = async (salaryData: Omit<Salary, 'id'>) => {
     const sanitizedData = sanitizeForFirestore(salaryWithAudit);
     
     const docRef = await addDoc(collection(db, 'salaries'), sanitizedData);
+    markStale('salaries');
     return docRef.id;
   } catch (error) {
     console.error('Error adding salary:', error);
@@ -987,6 +1018,7 @@ export const addSalaryEmployeeSelf = async (salaryData: Omit<Salary, 'id'>) => {
 
     const sanitizedData = sanitizeForFirestore(salaryWithAudit);
     const docRef = await addDoc(collection(db, 'salaries'), sanitizedData);
+    markStale('salaries');
     return docRef.id;
   } catch (error) {
     console.error('Error adding salary (self):', error);
@@ -1017,6 +1049,7 @@ export const updateSalary = async (id: string, salaryData: Partial<Salary>) => {
     
     const salaryRef = doc(db, 'salaries', id);
     await updateDoc(salaryRef, sanitizedData);
+    markStale('salaries');
   } catch (error) {
     console.error('Error updating salary:', error);
     throw error;
@@ -1078,6 +1111,7 @@ export const updateSalaryEmployeeSelf = async (id: string, salaryData: Partial<S
 
     const sanitizedData = sanitizeForFirestore(salaryWithAudit);
     await updateDoc(salaryRef, sanitizedData);
+    markStale('salaries');
   } catch (error) {
     console.error('Error updating salary (self):', error);
     throw error;
@@ -1092,6 +1126,7 @@ export const deleteSalary = async (id: string) => {
     }
     
     await deleteDoc(doc(db, 'salaries', id));
+    markStale('salaries');
   } catch (error) {
     console.error('Error deleting salary:', error);
     throw error;
@@ -1128,6 +1163,27 @@ export const getSalaries = async () => {
     console.error('Error getting salaries:', error);
     throw error;
   }
+};
+
+/** Salaries of one financial year (Apr fyStart – Mar fyStart+1): reads ~1/Nth of the collection. */
+export const getSalariesForFinancialYear = async (fyStart: number) => {
+  if (!localStorage.getItem('adminSessionId') || !localStorage.getItem('adminData')) {
+    throw new Error('No admin session found. Please log in as admin first.');
+  }
+  // `year` is a number on new docs; older docs may hold it as a string, so match both.
+  const years = [fyStart, fyStart + 1];
+  const snap = await getDocs(query(collection(db, 'salaries'), where('year', 'in', [...years, ...years.map(String)])));
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }) as Salary)
+    .filter((s) => (Number(s.year) === fyStart ? Number(s.month) >= 4 : Number(s.month) <= 3))
+    .sort((a, b) => (Number(a.year) !== Number(b.year) ? Number(b.year) - Number(a.year) : Number(b.month) - Number(a.month)));
+};
+
+/** Earliest salary year on record (1 read), so the year dropdowns don't need the whole collection. */
+export const getFirstSalaryYear = async (): Promise<number | null> => {
+  const snap = await getDocs(query(collection(db, 'salaries'), orderBy('year', 'asc'), limit(1)));
+  const year = Number(snap.docs[0]?.data().year);
+  return Number.isInteger(year) ? year : null;
 };
 
 export const getSalary = async (id: string) => {
@@ -1185,7 +1241,11 @@ export const getSalariesByEmployee = async (employeeId: string) => {
 };
 
 // Function for employee to access their own data
-export const getEmployeeSelf = async (employeeId: string) => {
+/** Cached (5 min, invalidated by every write via markStale): dashboard/profile/employment screens share one read. */
+export const getEmployeeSelf = (employeeId: string) =>
+  getQueryClient().fetchQuery({ queryKey: ['employees', 'self-doc', employeeId], queryFn: () => readEmployeeSelf(employeeId) });
+
+const readEmployeeSelf = async (employeeId: string) => {
   try {
     
     // Check for employee session
@@ -1268,6 +1328,7 @@ export const updateEmployeeSelf = async (employeeId: string, employeeData: Parti
     
     const employeeRef = doc(db, 'employees', employeeId);
     await updateDoc(employeeRef, sanitizedData);
+    markStale('employees');
     
     return { id: employeeId, ...updateDataWithAudit };
   } catch (error) {
@@ -1277,7 +1338,11 @@ export const updateEmployeeSelf = async (employeeId: string, employeeData: Parti
 };
 
 // Function for employee to access their own employment data
-export const getEmployeeSelfEmployment = async (employeeId: string) => {
+/** Cached (5 min, invalidated by every write via markStale): dashboard/profile/employment screens share one read. */
+export const getEmployeeSelfEmployment = (employeeId: string) =>
+  getQueryClient().fetchQuery({ queryKey: ['employments', 'self-doc', employeeId], queryFn: () => readEmployeeSelfEmployment(employeeId) });
+
+const readEmployeeSelfEmployment = async (employeeId: string) => {
   try {
     
     // Check for employee session
@@ -1452,6 +1517,7 @@ export const updateEmployeeSelfEmployment = async (
 
     const sanitizedData = sanitizeForFirestore(updateDataWithAudit);
     await updateDoc(employmentRef, sanitizedData);
+    markStale('employments');
 
     return { id: employmentId, ...updateDataWithAudit };
   } catch (error) {

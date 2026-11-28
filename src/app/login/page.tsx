@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from '@/lib/navigation';
 import { useForm } from 'react-hook-form';
 import SocialMediaLinks from '@/components/ui/SocialMediaLinks';
-import { FiEye, FiEyeOff, FiLock, FiPhone } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiLock, FiLogIn, FiPhone } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { Navigate } from 'react-router-dom';
 
@@ -55,7 +55,7 @@ export default function LoginPage() {
   if (homeAtOpen) return <Navigate to={safeRedirect(homeAtOpen)} replace />;
 
   const inputClass =
-    'block w-full py-2.5 pl-10 pr-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
+    'block w-full py-2.5 pl-10 pr-3 rounded-full border border-slate-300 bg-white text-slate-900 text-base placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
 
   return (
     <div className="app-shell min-h-screen flex items-center justify-center p-4 bg-slate-100">
@@ -143,9 +143,9 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full py-2.5 px-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-base font-bold disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isLoading ? 'Signing in…' : 'Sign in'}
+            <span className="inline-flex items-center justify-center gap-2"><FiLogIn />{isLoading ? 'Signing in…' : 'Sign in'}</span>
           </button>
         </form>
 

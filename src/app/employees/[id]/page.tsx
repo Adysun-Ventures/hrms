@@ -2,16 +2,19 @@
 import { useState, useEffect } from 'react';
 import { useParams } from '@/lib/navigation';
 import { useRouter, useSearchParams } from '@/lib/navigation';
-import { FiUser, FiEdit, FiTrash2, FiBriefcase, FiBook, FiX } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiBook, FiBriefcase, FiEdit, FiLogIn, FiRefreshCw, FiTrash2, FiUser, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { formatDateToDayMonYear, formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
 import { useEmployee, useDeleteEmployee } from '@/hooks/useEmployees';
 import { useEmploymentsByEmployee } from '@/hooks/useEmployments';
+import { useSalariesByEmployee } from '@/hooks/useSalaries';
+import SalaryHeatmap from '@/components/ui/SalaryHeatmap';
+import { queryKeys } from '@/lib/queryKeys';
 import { getAdminNameById, getEmployeeNameById } from '@/utils/firebaseUtils';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { FaRupeeSign, FaSyncAlt } from "react-icons/fa";
 import { db } from '@/firebase/config';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 
@@ -79,9 +82,11 @@ export default function EmployeeViewPage() {
 
       for (let suffix = 0; suffix <= 20; suffix += 1) {
         const candidate = buildCandidate(name, suffix);
-        const qs = await getDocs(query(collection(db, 'employees'), where('officialEmail', '==', candidate)));
-        const isTakenByOther =
-          !qs.empty && qs.docs.some((d) => d.id !== id);
+        // Cached employees list (from the Employees page) answers this without a read.
+        const cachedList = queryClient.getQueryData<any[]>(queryKeys.employees.list());
+        const isTakenByOther = cachedList
+          ? cachedList.some((e) => e.id !== id && e.officialEmail === candidate)
+          : (await getDocs(query(collection(db, 'employees'), where('officialEmail', '==', candidate)))).docs.some((d) => d.id !== id);
         if (!isTakenByOther) {
           if (!cancelled) setOfficialEmail(candidate);
           return;
@@ -111,6 +116,7 @@ export default function EmployeeViewPage() {
 
   // Ensure employments is always an array
   const safeEmployments = Array.isArray(employments) ? employments : [];
+  const { data: salaries = [] } = useSalariesByEmployee(id);
 
   // Debug logging for deployed environment
 
@@ -293,14 +299,15 @@ export default function EmployeeViewPage() {
                 onClick={cancelDelete}
                 className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 bg-transparent hover:bg-gray-50 inline-flex items-center gap-2"
               >
-                Cancel
                 <FiX className="w-4 h-4" />
+                Cancel
               </button>
               <button
                 onClick={confirmDelete}
                 disabled={deleteEmployeeMutation.isPending}
-                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-full hover:bg-red-700 disabled:opacity-50"
               >
+                <FiTrash2 className="w-4 h-4" />
                 {deleteEmployeeMutation.isPending ? 'Deleting...' : 'Delete'}
               </button>
             </div>
@@ -325,7 +332,7 @@ export default function EmployeeViewPage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           backButton={{ href: '/employees', label: 'Back' }}
@@ -360,7 +367,7 @@ export default function EmployeeViewPage() {
             { label: 'Edit Employee', icon: <FiEdit />, variant: 'orange' as const, href: `/employees/${id}/edit` },
             {
               label: 'Login Logs',
-              icon: <FiBook />,
+              icon: <FiLogIn />,
               variant: 'warning' as const,
               href: `/employees/${id}/login-logs`,
             },
@@ -375,6 +382,8 @@ export default function EmployeeViewPage() {
         />
 
         <div className="px-6 pb-2">
+          <SalaryHeatmap employeeId={id} employments={safeEmployments} salaries={salaries} addHref={`/salaries/add?employeeId=${id}`} />
+
           {/* Personal Details Section */}
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">

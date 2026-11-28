@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getSalaries,
+  getSalariesForFinancialYear,
+  getFirstSalaryYear,
   getSalary,
   addSalary,
   addSalaryEmployeeSelf,
@@ -25,11 +27,24 @@ const hasEmployeeSession = () =>
   !!localStorage.getItem('employeeData');
 
 // Salary hooks
-export const useSalaries = (filters?: string) => {
+export const useSalaries = (filters?: string, enabled = true) => {
   return useQuery({
     queryKey: queryKeys.salaries.list(filters),
     queryFn: getSalaries,
+    enabled,
   });
+};
+
+export const useSalariesForFinancialYear = (fyStart: number | null, enabled = true) => {
+  return useQuery({
+    queryKey: queryKeys.salaries.list(`fy-${fyStart}`),
+    queryFn: () => getSalariesForFinancialYear(fyStart as number),
+    enabled: enabled && fyStart !== null,
+  });
+};
+
+export const useFirstSalaryYear = (enabled = true) => {
+  return useQuery({ queryKey: [...queryKeys.salaries.all, 'firstYear'], queryFn: getFirstSalaryYear, enabled });
 };
 
 export const useSalary = (id: string) => {

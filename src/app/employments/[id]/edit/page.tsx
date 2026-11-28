@@ -4,8 +4,8 @@ import { useParams, useRouter } from '@/lib/navigation';
 import Link from '@/lib/link';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
+import { FaBroom, FaHandSparkles } from 'react-icons/fa6';
 import { FiCheckCircle, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
-import { FaSyncAlt } from 'react-icons/fa';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { getEmployment, getEmployee, updateEmployment, checkEmploymentIdUnique, updateEmployeeSelfEmployment } from '@/utils/firebaseUtils';
@@ -21,8 +21,6 @@ import {
   buildProfessionalReferencesArray,
 } from '@/utils/professionalReferenceEmployment';
 import { queryKeys } from '@/lib/queryKeys';
-import { FaHandSparkles } from 'react-icons/fa6';
-import { FaBroom } from 'react-icons/fa6';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
 
@@ -1147,6 +1145,13 @@ export default function EditEmploymentPage() {
     fetchData();
   }, [id, reset, isEmployeeUser]);
 
+  // Dashboard "Mark Resignation" links here with #resignation.
+  useEffect(() => {
+    if (!loading && window.location.hash === '#resignation') {
+      document.getElementById('resignation')?.scrollIntoView({ block: 'start' });
+    }
+  }, [loading]);
+
   const onSubmit = async (data: EmploymentFormData) => {
     try {
       setIsSubmitting(true);
@@ -1509,7 +1514,7 @@ export default function EditEmploymentPage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           backButton={{
@@ -1584,7 +1589,7 @@ export default function EditEmploymentPage() {
                     <button
                       type="button"
                       onClick={generateRandomEmploymentId}
-                      className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-white text-blue-700 rounded-md hover:bg-blue-50 transition whitespace-nowrap border border-blue-300"
                     >
                       <FiRefreshCw className="w-4 h-4" />
                       Random
@@ -2036,7 +2041,7 @@ export default function EditEmploymentPage() {
                 </div>
               </div>
 
-            <div className="bg-white p-4 rounded-lg mb-6">
+            <div id="resignation" className="bg-white p-4 rounded-lg mb-6 scroll-mt-20">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-gray-800 border-l-4 border-purple-500 pl-2">Resignation Details</h2>
                 <button
@@ -2470,7 +2475,7 @@ export default function EditEmploymentPage() {
                       <button
                         type="button"
                         onClick={handleCreateIncrementsWithAi}
-                        className="px-3 py-1 text-xs bg-blue-600 text-white border border-blue-700 rounded-md hover:bg-blue-700 inline-flex items-center gap-1.5"
+                        className="px-3 py-1 text-xs bg-white text-blue-600 border border-blue-600 rounded-full hover:bg-blue-50 inline-flex items-center gap-1.5"
                       >
                         <FaHandSparkles className="w-4 h-4" />
                         Create with AI
@@ -2480,7 +2485,7 @@ export default function EditEmploymentPage() {
                   <button
                     type="button"
                     onClick={handleAddIncrement}
-                    className="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-md hover:bg-green-200 inline-flex items-center gap-1"
+                    className="px-3 py-1 text-sm bg-white text-green-700 rounded-md hover:bg-green-50 inline-flex items-center gap-1 border border-green-300"
                   >
                     <FiPlus className="w-4 h-4" />
                     Add Increment
@@ -2557,7 +2562,7 @@ export default function EditEmploymentPage() {
                         <button
                           type="button"
                           onClick={() => setIncrementDeleteIndex(index)}
-                          className="border border-gray-300 rounded-md p-2 w-10 h-10 flex items-center justify-center bg-red-100 text-red-600 hover:text-red-900"
+                          className="border rounded-md p-2 w-10 h-10 flex items-center justify-center bg-white text-red-600 hover:text-red-900 border-red-300"
                           title={`Delete Increment ${index + 1}`}
                         >
                           <FiTrash2 className="w-5 h-5" />
@@ -3317,7 +3322,7 @@ export default function EditEmploymentPage() {
                 <button
                   type="button"
                   onClick={closeIncrementDeleteModal}
-                  className="px-4 py-2 rounded-md bg-gray-100 text-gray-800 hover:bg-gray-200 inline-flex items-center gap-2"
+                  className="px-4 py-2 rounded-md bg-white text-gray-800 hover:bg-gray-50 inline-flex items-center gap-2 border border-gray-300"
                 >
                   <FiX className="w-4 h-4" />
                   Cancel

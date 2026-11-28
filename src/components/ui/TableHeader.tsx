@@ -1,5 +1,5 @@
 import React from 'react';
-import { FiRefreshCw, FiChevronLeft, FiFilter, FiCpu, FiX } from 'react-icons/fi';
+import { FiChevronLeft, FiCpu, FiFilter, FiRefreshCw, FiX } from 'react-icons/fi';
 import Link from '@/lib/link';
 import SearchBar from './SearchBar';
 import Tooltip from './Tooltip';
@@ -153,57 +153,26 @@ const TableHeader: React.FC<TableHeaderProps> = ({
       })
     : actionButtons;
 
-  const getButtonClasses = (variant: string = 'primary', hollow: boolean = false, pill: boolean = false) => {
-    const shapeClass = pill ? 'rounded-full' : 'rounded-md';
-    const baseClasses = `px-2 sm:px-4 py-2 ${shapeClass} flex items-center justify-center gap-1 sm:gap-2 transition-colors duration-200 text-sm sm:text-base w-full sm:w-auto`;
-    
-    if (hollow) {
-      switch (variant) {
-        case 'primary':
-          return `${baseClasses} border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white`;
-        case 'secondary':
-          return `${baseClasses} border border-gray-600 text-gray-600 hover:bg-gray-600 hover:text-white`;
-        case 'success':
-          return `${baseClasses} border border-green-600 text-green-600 hover:bg-green-600 hover:text-white`;
-        case 'warning':
-          return `${baseClasses} border border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white`;
-        case 'danger':
-          return `${baseClasses} border border-red-600 text-red-600 hover:bg-red-600 hover:text-white`;
-        case 'orange':
-          return `${baseClasses} border border-orange-400 text-orange-400 hover:bg-orange-400 hover:text-white`;
-        case 'purple':
-          return `${baseClasses} border border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white`;
-        case 'info':
-          return `${baseClasses} border border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white`;
-        default:
-          return `${baseClasses} border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white`;
-      }
-    }
-    
-    switch (variant) {
-      case 'primary':
-        return `${baseClasses} bg-blue-600 text-white hover:bg-blue-700`;
-      case 'secondary':
-        return `${baseClasses} bg-gray-600 text-white hover:bg-gray-700`;
-      case 'success':
-        return `${baseClasses} bg-green-600 text-white hover:bg-green-700`;
-      case 'warning':
-        return `${baseClasses} bg-amber-600 text-white hover:bg-amber-700`;
-      case 'danger':
-        return `${baseClasses} bg-red-600 text-white hover:bg-red-700`;
-      case 'orange':
-        return `${baseClasses} bg-orange-600 text-white hover:bg-orange-700`;
-      case 'purple':
-        return `${baseClasses} bg-purple-600 text-white hover:bg-purple-700`;
-      case 'info':
-        return `${baseClasses} bg-blue-500 text-white hover:bg-blue-600`;
-      default:
-        return `${baseClasses} bg-blue-600 text-white hover:bg-blue-700`;
-    }
+  // Toolbar actions are always hollow pills so they don't compete with the data.
+  const hollowTone: Record<string, string> = {
+    primary: 'border-blue-600 text-blue-600 hover:bg-blue-50',
+    secondary: 'border-gray-500 text-gray-600 hover:bg-gray-50',
+    success: 'border-green-600 text-green-600 hover:bg-green-50',
+    warning: 'border-amber-600 text-amber-600 hover:bg-amber-50',
+    danger: 'border-red-600 text-red-600 hover:bg-red-50',
+    orange: 'border-orange-500 text-orange-600 hover:bg-orange-50',
+    purple: 'border-purple-600 text-purple-600 hover:bg-purple-50',
+    info: 'border-blue-500 text-blue-500 hover:bg-blue-50',
   };
+  // Commit actions (Save / Update / Generate) are the one filled green button on a screen.
+  const isCommit = (label = '') => /^(sav|updat|generat)/i.test(label.trim());
+  const getButtonClasses = (variant: string = 'primary', label?: string) =>
+    `px-2 sm:px-4 py-2 rounded-full border flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto ${
+      isCommit(label) ? 'border-green-600 bg-green-600 text-white hover:bg-green-700' : `bg-white ${hollowTone[variant] || hollowTone.primary}`
+    }`;
 
   const getBackButtonClasses = () => {
-    return 'px-3 py-2 rounded-full flex items-center gap-2 transition-colors duration-200 bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300';
+    return 'px-3 py-2 rounded-full flex items-center gap-2 bg-white text-gray-700 hover:bg-gray-50 border border-gray-300';
   };
 
   return (
@@ -263,8 +232,8 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     href={button.href}
                     className={`${
                       button.disabled
-                        ? 'px-2 sm:px-4 py-2 rounded-md flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : getButtonClasses(button.variant, button.hollow, button.pill)
+                        ? 'px-2 sm:px-4 py-2 rounded-full flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto border border-gray-200 text-gray-400 cursor-not-allowed'
+                        : getButtonClasses(button.variant, button.label)
                     }`}
                     onClick={button.onClick}
                   >
@@ -280,8 +249,8 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                   disabled={button.disabled}
                   className={`${
                     button.disabled
-                      ? 'px-2 sm:px-4 py-2 rounded-md flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : getButtonClasses(button.variant, button.hollow, button.pill)
+                      ? 'px-2 sm:px-4 py-2 rounded-full flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto border border-gray-200 text-gray-400 cursor-not-allowed'
+                      : getButtonClasses(button.variant, button.label)
                   }`}
                 >
                   {buttonContent}
@@ -347,7 +316,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         <button
                           onClick={onRefresh}
                           disabled={isRefreshing}
-                          className={`border border-gray-300 p-2 rounded-md transition-all duration-200 ${
+                          className={`border border-gray-300 p-2 rounded-full transition-all duration-200 ${
                             isRefreshing
                               ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                               : 'text-blue-600 hover:bg-blue-50 hover:text-blue-700'
@@ -365,7 +334,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                         <select
                           value={technologyFilterValue}
                           onChange={(e) => onTechnologyFilterChange(e.target.value)}
-                          className={`appearance-none border border-gray-300 rounded-md ${showTechnologyFilterIcon ? 'pl-10' : 'pl-3'} pr-8 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full`}
+                          className={`appearance-none border border-gray-300 rounded-full ${showTechnologyFilterIcon ? 'pl-10' : 'pl-3'} pr-8 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full`}
                         >
                           {technologyFilterOptGroupLabel ? (
                             <optgroup label={technologyFilterOptGroupLabel}>
@@ -401,7 +370,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     <select
                       value={filterValue}
                       onChange={(e) => onFilterChange(e.target.value)}
-                      className={`appearance-none border border-gray-300 rounded-md ${showFilterIcon ? 'pl-10' : 'pl-3'} ${filterValue !== 'all' ? 'pr-14' : 'pr-8'} py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto`}
+                      className={`appearance-none border border-gray-300 rounded-full ${showFilterIcon ? 'pl-10' : 'pl-3'} ${filterValue !== 'all' ? 'pr-14' : 'pr-8'} py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto`}
                     >
                       {filterOptGroupLabel ? (
                         <optgroup label={filterOptGroupLabel}>
@@ -443,7 +412,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     <select
                       value={secondFilterValue}
                       onChange={(e) => onSecondFilterChange(e.target.value)}
-                      className={`appearance-none border border-gray-300 rounded-md ${showSecondFilterIcon ? 'pl-10' : 'pl-3'} ${secondFilterValue !== 'all' ? 'pr-14' : 'pr-8'} py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto`}
+                      className={`appearance-none border border-gray-300 rounded-full ${showSecondFilterIcon ? 'pl-10' : 'pl-3'} ${secondFilterValue !== 'all' ? 'pr-14' : 'pr-8'} py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto`}
                     >
                       {secondFilterOptGroupLabel ? (
                         <optgroup label={secondFilterOptGroupLabel}>
@@ -485,7 +454,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     <select
                       value={thirdFilterValue}
                       onChange={(e) => onThirdFilterChange(e.target.value)}
-                      className={`appearance-none border border-gray-300 rounded-md ${showThirdFilterIcon ? 'pl-10' : 'pl-3'} ${thirdFilterValue !== 'all' ? 'pr-14' : 'pr-8'} py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto`}
+                      className={`appearance-none border border-gray-300 rounded-full ${showThirdFilterIcon ? 'pl-10' : 'pl-3'} ${thirdFilterValue !== 'all' ? 'pr-14' : 'pr-8'} py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto`}
                     >
                       {thirdFilterOptions.map((option) => (
                         <option key={option.value} value={option.value}>

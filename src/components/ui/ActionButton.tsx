@@ -33,7 +33,9 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
 
   const tooltipColor = getTooltipColor(colorClass);
   // Ensure perfect square buttons with proper padding like refresh button
-  const baseClasses = `border border-gray-300 rounded-md p-2 w-10 h-10 flex items-center justify-center ${colorClass} ${className}`;
+  // Hollow circle: keep the icon colour from colorClass, drop its fill.
+  const iconColor = colorClass.split(/\s+/).filter((c) => !/^(hover:)?bg-/.test(c)).join(' ');
+  const baseClasses = `border border-gray-300 rounded-full p-2 w-9 h-9 flex items-center justify-center bg-white hover:bg-gray-50 ${iconColor} ${className}`;
 
   const buttonContent = (
     <div className="flex items-center justify-center w-full h-full">

@@ -1,4 +1,5 @@
 import { doc, updateDoc } from 'firebase/firestore';
+import { getQueryClient } from '@/lib/queryClient';
 import { db } from '../firebase/config';
 
 export interface ProfileUpdateData {
@@ -31,6 +32,7 @@ export async function updateUserProfile(
         };
 
     await updateDoc(userRef, updateData);
+    if (userType !== 'admin') getQueryClient().invalidateQueries({ queryKey: ['employees'] });
   } catch (error) {
     console.error(`❌ Error updating ${userType} profile:`, error);
     throw new Error(`Failed to update profile: ${error instanceof Error ? error.message : 'Unknown error'}`);

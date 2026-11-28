@@ -13,9 +13,7 @@ import {
   Image
 } from "@react-pdf/renderer";
 
-import { db } from "@/firebase/config";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { fetchDocEmployees } from '@/utils/document';
+import { fetchDocEmployees, fetchDocEmployments } from '@/utils/document';
 import toast, { Toaster } from "react-hot-toast";
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
@@ -363,13 +361,9 @@ function RelievingLetterV2() {
     const visible = await fetchDocEmployees(selfEmployeeId);
     setCandidates(visible);
 
+    // Last row per employee wins, as before.
     const map = {};
-    const es = await getDocs(
-      selfEmployeeId
-        ? query(collection(db, "employments"), where("employeeId", "==", selfEmployeeId))
-        : collection(db, "employments")
-    );
-    es.forEach(d => map[d.data().employeeId] = d.data());
+    (await fetchDocEmployments(selfEmployeeId)).forEach((e) => { map[e.employeeId] = e; });
     setEmployments(map);
 
     if (selfEmployeeId && visible.length > 0) {

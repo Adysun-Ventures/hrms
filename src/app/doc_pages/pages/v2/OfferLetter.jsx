@@ -1,8 +1,7 @@
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FiChevronDown, FiDownload, FiX } from 'react-icons/fi';
 import TableHeader from '@/components/ui/TableHeader';
-import MissingSalaryModal from '@/components/ui/MissingSalaryModal';
 import { Combobox } from '@headlessui/react'
 import {
   Document,
@@ -13,16 +12,13 @@ import {
   View,
   Image,
 } from '@react-pdf/renderer';
-import { saveAs } from 'file-saver';
-import * as XLSX from 'xlsx';
 import { useAuth } from '@/context/AuthContext';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
 
-import { db } from '@/firebase/config';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { fetchDocEmployees } from '@/utils/document';
+import { fetchDocEmployees, fetchDocEmployments, employmentMapBy } from '@/utils/document';
 import toast, { Toaster } from 'react-hot-toast';
 import { offerLetterStyles } from '@/components/pdf/PDFStyles';
+import { CtcBreakdownTable, computeCtcBreakdown } from '@/components/pdf/CtcBreakdownTable';
 import GlobalPDFHeader from '@/components/components/docComponents/docHeader';
 import GlobalPDFFooter from '@/components/components/docComponents/docFooter';
 import { BODY_FONT_FAMILY, ensureDocumentFonts } from '@/components/pdf/documentFont';
@@ -203,148 +199,6 @@ const compactStyles = {
   }
 };
 
-/* ---------------- TABLE ROW HELPERS ---------------- */
-const Row = ({ label, m, a }) => (
-  <View style={offerLetterStyles.tableRow}>
-    <View style={[offerLetterStyles.tableCell, { flex: 4 }]}>
-      <Text>{label}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCell, { flex: 3, textAlign: 'right' }]}>
-      <Text>{m.toLocaleString('en-IN')}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellLast, { flex: 3, textAlign: 'right' }]}>
-      <Text>{a.toLocaleString('en-IN')}</Text>
-    </View>
-  </View>
-);
-
-/* Bold Row WITHOUT BG (for Gross & Net originally) */
-const RowBold = ({ label, m, a }) => (
-  <View style={offerLetterStyles.tableRow}>
-    <View style={[offerLetterStyles.tableCellBold, { flex: 4 }]}>
-      <Text>{label}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellBold, { flex: 3, textAlign: 'right' }]}>
-      <Text>{m.toLocaleString('en-IN')}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellBoldLast, { flex: 3, textAlign: 'right' }]}>
-      <Text>{a.toLocaleString('en-IN')}</Text>
-    </View>
-  </View>
-);
-
-/* Bold Row WITH GRAY BG (for Net Salary and Total CTC) */
-const RowBoldGray = ({ label, m, a }) => (
-  <View style={[offerLetterStyles.tableRow, { backgroundColor: '#e0e0e0' }]}>
-    <View style={[offerLetterStyles.tableCellBold, { flex: 4 }]}>
-      <Text>{label}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellBold, { flex: 3, textAlign: 'right' }]}>
-      <Text>{m.toLocaleString('en-IN')}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellBoldLast, { flex: 3, textAlign: 'right' }]}>
-      <Text>{a.toLocaleString('en-IN')}</Text>
-    </View>
-  </View>
-);
-
-const RowSectionHeader = ({ label }) => (
-  <View style={offerLetterStyles.tableRow}>
-    <View style={[offerLetterStyles.tableCellBold, { flex: 4 }]}>
-      <Text>{label}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellBold, { flex: 3 }]}>
-      <Text> </Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellBoldLast, { flex: 3 }]}>
-      <Text> </Text>
-    </View>
-  </View>
-);
-
-const RowVariableAnnual = ({ label, annual }) => (
-  <View style={offerLetterStyles.tableRow}>
-    <View style={[offerLetterStyles.tableCell, { flex: 4 }]}>
-      <Text>{label}</Text>
-    </View>
-    <View style={[offerLetterStyles.tableCell, { flex: 3 }]}>
-      <Text> </Text>
-    </View>
-    <View style={[offerLetterStyles.tableCellLast, { flex: 3, textAlign: 'right' }]}>
-      <Text>{annual.toLocaleString('en-IN')}</Text>
-    </View>
-  </View>
-);
-
-/**
- * CTC table from employment joining package (joiningCtc, joiningFixed/variable split).
- * Matches Add Employment: fixed = joiningCtc − joiningVariable (annual), Basic/HRA/Conv/Other from monthly fixed.
- */
-function computeOfferLetterCtcBreakdown(employment, enablePF) {
-  const annualCTC = Number(employment?.joiningCtc ?? employment?.salary ?? 0);
-  const variableAnnual = Math.round(Number(employment?.joiningVariablePay ?? 0));
-  const fixedStored = Number(employment?.joiningFixedPay ?? 0);
-  const fixedAnnual =
-    fixedStored > 0 ? fixedStored : Math.max(0, annualCTC - variableAnnual);
-
-  const monthlyFixed = fixedAnnual / 12;
-  const basicM = Math.round(monthlyFixed * 0.5);
-  const hraM = Math.round(basicM * 0.4);
-  const conveyM = 2000;
-  const otherOverride = employment?.joiningOtherAllowance;
-  const otherM =
-    otherOverride != null && otherOverride !== ''
-      ? Math.round(Number(otherOverride))
-      : Math.round(monthlyFixed - basicM - hraM - conveyM);
-
-  const basicA = basicM * 12;
-  const hraA = hraM * 12;
-  const conveyA = conveyM * 12;
-  const otherA = Math.max(0, fixedAnnual - basicA - hraA - conveyA);
-
-  const grossM = basicM + hraM + conveyM + otherM;
-  const grossA = basicA + hraA + conveyA + otherA;
-
-  const ptM = 200;
-  const ptA = 2400;
-  const pfBasisM = Math.min(basicM, 15000);
-  const pfM = enablePF ? Math.round(pfBasisM * 0.12) : 0;
-  const pfA = pfM * 12;
-
-  const totalDedM = ptM + pfM;
-  const totalDedA = ptA + pfA;
-
-  const netM = grossM - totalDedM;
-  const netA = grossA - totalDedA;
-
-  const totalCtcM = Math.round(annualCTC / 12);
-  const totalCtcA = annualCTC;
-
-  return {
-    basicM,
-    basicA,
-    hraM,
-    hraA,
-    conveyM,
-    conveyA,
-    otherM,
-    otherA,
-    grossM,
-    grossA,
-    ptM,
-    ptA,
-    pfM,
-    pfA,
-    totalDedM,
-    totalDedA,
-    netM,
-    netA,
-    variableAnnual,
-    totalCtcM,
-    totalCtcA,
-  };
-}
-
 /* ---------------- PDF DOCUMENT COMPONENT ---------------- */
 const OfferLetterPDF = ({
   employee,
@@ -391,7 +245,7 @@ const OfferLetterPDF = ({
 
   const signPlace = employeeSignPlace || employment?.location || '';
 
-  const ctc = computeOfferLetterCtcBreakdown(employment, enablePF);
+  const ctc = computeCtcBreakdown(employment, enablePF);
 
   const toTitleCase = (str) => {
   return str
@@ -493,7 +347,6 @@ const OfferLetterPDF = ({
         fontFamily: BODY_FONT_FAMILY,
         fontSize: 10,
       }}
-      wrap={false}
     >
       <Watermark logoSrc={COMPANY_DATA.logo} />
       <GlobalPDFHeader />
@@ -586,57 +439,15 @@ const OfferLetterPDF = ({
         fontFamily: BODY_FONT_FAMILY,
         fontSize: 10
       }}
-      wrap={false}
     >
       <Watermark logoSrc={COMPANY_DATA.logo} />
       <GlobalPDFHeader />
 
       <View style={{ borderBottom: "1px solid #000", marginBottom: 8 }} />
 
-      <Text style={[balancedStyles.sectionTitle, { fontSize: 12, fontWeight: "bold" }]}>
-        CTC Breakdown – Annual and Monthly
-      </Text>
+      <CtcBreakdownTable ctc={ctc} enablePF={enablePF} />
 
-      <View style={{ marginTop: 10 }}>
-        <View style={offerLetterStyles.tableRow}>
-          <View style={[offerLetterStyles.tableCellBold, { flex: 4, backgroundColor: "#e0e0e0" }]}>
-            <Text>Component</Text>
-          </View>
-          <View style={[offerLetterStyles.tableCellBold, { flex: 3, backgroundColor: "#e0e0e0", textAlign: 'center' }]}>
-            <Text>Monthly (₹)</Text>
-          </View>
-          <View style={[offerLetterStyles.tableCellBoldLast, { flex: 3, backgroundColor: "#e0e0e0", textAlign: 'center' }]}>
-            <Text>Annual (₹)</Text>
-          </View>
-        </View>
-
-        <Row label="Basic Salary" m={ctc.basicM} a={ctc.basicA} />
-        <Row label="HRA" m={ctc.hraM} a={ctc.hraA} />
-        <Row label="Conveyance Allowance" m={ctc.conveyM} a={ctc.conveyA} />
-        <Row label="Other Allowances" m={ctc.otherM} a={ctc.otherA} />
-        <RowBold label="Gross Salary" m={ctc.grossM} a={ctc.grossA} />
-        <RowSectionHeader label="Deductions" />
-        <Row label="Professional Tax" m={ctc.ptM} a={ctc.ptA} />
-        {enablePF && (
-          <Row label="Employee PF (12% of MIN(Basic, ₹15,000))" m={ctc.pfM} a={ctc.pfA} />
-        )}
-        <RowBold label="Total Deductions" m={ctc.totalDedM} a={ctc.totalDedA} />
-        <RowBoldGray label="Net In-Hand Salary" m={ctc.netM} a={ctc.netA} />
-        <RowSectionHeader label="Additional Benefits" />
-        <RowVariableAnnual label="Ann. Perfr. Incentive (Variable)" annual={ctc.variableAnnual} />
-        <RowBoldGray label="Total CTC" m={ctc.totalCtcM} a={ctc.totalCtcA} />
-
-        <Text style={{ marginTop: 8, fontSize: 10 }}>
-          {enablePF ? (
-            'Note: Provident Fund (PF) is included in deductions as shown above.'
-          ) : (
-            <>
-              Note: There is currently{' '}
-              <Text style={{ fontWeight: 'bold' }}>no deduction for Provident Fund (PF)</Text>
-              .
-            </>
-          )}
-        </Text>
+      <View>
 
         <View style={{ borderBottom: "1px solid #000", marginVertical: 8 }} />
 
@@ -682,17 +493,14 @@ const OfferLetterPDF = ({
 };
 
 /* ---------------- MAIN COMPONENT ---------------- */
-function OfferLetterV2({ isForm16 = false }) {
+function OfferLetterV2() {
   const { currentUserData } = useAuth();
   const isEmployeeUser = currentUserData?.userType === 'employee';
   const selfEmployeeId = isEmployeeUser ? currentUserData?.id : null;
 
-  const employeePickerInputRef = useRef(null);
-
   const [candidates, setCandidates] = useState([]);
   const [employments, setEmployments] = useState({});
   const [employee, setEmployee] = useState(null);
-  const [selectedEmployees, setSelectedEmployees] = useState([]);
   const [employment, setEmployment] = useState(null);
   const [showPDF, setShowPDF] = useState(false);
   const [enablePF, setEnablePF] = useState(false);
@@ -701,13 +509,6 @@ function OfferLetterV2({ isForm16 = false }) {
   const [documentGenerateDate, setDocumentGenerateDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [effectiveDate, setEffectiveDate] = useState('');
   const [employeeSignPlace, setEmployeeSignPlace] = useState("");
-  const [financialYearStart, setFinancialYearStart] = useState(() => {
-    const now = new Date();
-    return now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-  });
-  const [missingSalaryPopupOpen, setMissingSalaryPopupOpen] = useState(false);
-  const [missingSalaryDetails, setMissingSalaryDetails] = useState([]);
-  const [isCheckingMissingSalary, setIsCheckingMissingSalary] = useState(false);
   
 
 
@@ -718,57 +519,23 @@ function OfferLetterV2({ isForm16 = false }) {
 
   const getAutoDesignation = (employmentRow) => {
     if (!employmentRow) return '';
-    // Offer Letter needs joining designation; Form 16 can use current designation.
-    if (!isForm16) {
-      return (
-        String(
-          employmentRow?.joiningDesignation ||
-            employmentRow?.jobTitle ||
-            employmentRow?.designation ||
-            ''
-        ).trim()
-      );
-    }
-    return String(employmentRow?.jobTitle || employmentRow?.designation || '').trim();
+    return String(
+      employmentRow?.joiningDesignation || employmentRow?.jobTitle || employmentRow?.designation || ''
+    ).trim();
   };
 
   const fetchEmployees = async () => {
     const visibleList = await fetchDocEmployees(selfEmployeeId);
     setCandidates(visibleList);
 
-    const toDateMs = (value) => {
-      if (!value) return 0;
-      if (value instanceof Date) return Number.isNaN(value.getTime()) ? 0 : value.getTime();
-      if (typeof value?.toDate === 'function') {
-        const d = value.toDate();
-        return d instanceof Date && !Number.isNaN(d.getTime()) ? d.getTime() : 0;
-      }
-      const d = new Date(value);
-      return Number.isNaN(d.getTime()) ? 0 : d.getTime();
-    };
-
-    const map = {};
-    for (const emp of visibleList) {
-      const qSnap = await getDocs(query(collection(db, 'employments'), where('employeeId', '==', emp.id)));
-      if (!qSnap.empty) {
-        // Pick the latest/current employment (not necessarily the first doc).
-        const rows = qSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
-        rows.sort((a, b) => {
-          const aMs = toDateMs(a?.startDate || a?.joiningDate);
-          const bMs = toDateMs(b?.startDate || b?.joiningDate);
-          // Offer Letter wants joining designation (earliest). Form 16 can use latest/current.
-          return isForm16 ? (bMs - aMs) : (aMs - bMs);
-        });
-        map[emp.id] = rows[0];
-      }
-    }
+    // Earliest employment carries the joining designation.
+    const map = employmentMapBy(await fetchDocEmployments(selfEmployeeId), 'earliest');
     setEmployments(map);
 
     if (selfEmployeeId && visibleList.length > 0) {
       const selfEmp = visibleList[0];
       const nextEmployment = map[selfEmp.id] || null;
       setEmployee(selfEmp);
-      setSelectedEmployees([selfEmp]);
       setEmployment(nextEmployment);
       setDesignationOverride(getAutoDesignation(nextEmployment));
       setEmployeeSignPlace(nextEmployment?.location || '');
@@ -798,275 +565,7 @@ function OfferLetterV2({ isForm16 = false }) {
 
   useEffect(() => { setPdfKey(k => k + 1); }, [enablePF]);
 
-  const hasMissingSalary = isForm16 && missingSalaryDetails.length > 0;
-  const canGenerate = isForm16
-    ? selectedEmployees.length > 0 && !hasMissingSalary && !isCheckingMissingSalary
-    : Boolean(employee);
-
-  const toDateSafe = (value) => {
-    if (!value) return null;
-    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-    if (typeof value === 'string' || typeof value === 'number') {
-      const d = new Date(value);
-      return Number.isNaN(d.getTime()) ? null : d;
-    }
-    if (typeof value?.toDate === 'function') {
-      const d = value.toDate();
-      return d instanceof Date && !Number.isNaN(d.getTime()) ? d : null;
-    }
-    const seconds = value?.seconds ?? value?._seconds;
-    if (typeof seconds === 'number') {
-      const d = new Date(seconds * 1000);
-      return Number.isNaN(d.getTime()) ? null : d;
-    }
-    return null;
-  };
-
-  const toMonthKey = (year, monthIndex0) => `${year}-${String(monthIndex0 + 1).padStart(2, '0')}`;
-  const monthNameShort = (monthIndex0) =>
-    ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][monthIndex0] || '';
-
-  const buildFinancialYearOptions = () => {
-    const now = new Date();
-    const currentStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-    return Array.from({ length: 8 }, (_, i) => {
-      const start = currentStart - i;
-      return {
-        value: start,
-        label: `FY ${start}-${String(start + 1).slice(-2)}`,
-      };
-    });
-  };
-
-  const financialYearOptions = buildFinancialYearOptions();
-  const getForm16MonthColumns = (fyStart) => [
-    { key: `${fyStart}-04`, label: `Apr-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-05`, label: `May-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-06`, label: `Jun-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-07`, label: `Jul-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-08`, label: `Aug-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-09`, label: `Sep-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-10`, label: `Oct-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-11`, label: `Nov-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart}-12`, label: `Dec-${String(fyStart).slice(-2)}` },
-    { key: `${fyStart + 1}-01`, label: `Jan-${String(fyStart + 1).slice(-2)}` },
-    { key: `${fyStart + 1}-02`, label: `Feb-${String(fyStart + 1).slice(-2)}` },
-    { key: `${fyStart + 1}-03`, label: `Mar-${String(fyStart + 1).slice(-2)}` },
-  ];
-
-  const toCurrency2 = (n) => Number((Number(n || 0)).toFixed(2));
-
-  const formatDob = (value) => {
-    if (!value) return '';
-    const parsed = toDateSafe(value);
-    if (!parsed) return String(value);
-    const day = parsed.getDate();
-    const month = monthNameShort(parsed.getMonth());
-    const yearFull = parsed.getFullYear();
-    return `${day}-${month}-${yearFull}`;
-  };
-
-  const pickSalaryAmount = (salaryRow) => {
-    const raw =
-      salaryRow?.netSalary ??
-      salaryRow?.inhandSalary ??
-      salaryRow?.totalSalary ??
-      salaryRow?.perMonth ??
-      (Number(salaryRow?.ctc || 0) / 12);
-    return toCurrency2(raw);
-  };
-
-  const generateForm16Excel = async () => {
-    if (!selectedEmployees.length) {
-      toast.error('At least one employee is required');
-      return;
-    }
-
-    try {
-      toast.loading('Generating Form 16 Excel...', { id: 'form16-excel' });
-      const monthColumns = getForm16MonthColumns(financialYearStart);
-      const rows = [];
-      const monthTotals = new Array(monthColumns.length).fill(0);
-      let grandTotal = 0;
-
-      for (let i = 0; i < selectedEmployees.length; i += 1) {
-        const emp = selectedEmployees[i];
-        const employeeId = emp?.id;
-        if (!employeeId) continue;
-
-        const salarySnap = await getDocs(
-          query(collection(db, 'salaries'), where('employeeId', '==', employeeId))
-        );
-        const salaryMap = new Map();
-        salarySnap.docs.forEach((d) => {
-          const s = d.data();
-          const year = Number(s?.year);
-          const month = Number(s?.month);
-          if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) return;
-          const monthKey = `${year}-${String(month).padStart(2, '0')}`;
-          salaryMap.set(monthKey, pickSalaryAmount(s));
-        });
-
-        const rowEmployment = employments[employeeId] || null;
-        const monthValues = monthColumns.map((col) => toCurrency2(salaryMap.get(col.key) || 0));
-        const total = toCurrency2(monthValues.reduce((sum, val) => sum + val, 0));
-        monthValues.forEach((v, idx) => {
-          monthTotals[idx] += v;
-        });
-        grandTotal += total;
-
-        rows.push([
-          i + 1,
-          String(emp?.name || ''),
-          String(emp?.panCard || emp?.panNumber || emp?.pan || ''),
-          formatDob(emp?.dob || emp?.dateOfBirth),
-          String(rowEmployment?.jobTitle || rowEmployment?.designation || ''),
-          ...monthValues,
-          total,
-        ]);
-      }
-
-      const headers = [
-        'Sr No',
-        'Name of Employee',
-        'Pan Number',
-        'DOB',
-        'Designation',
-        ...monthColumns.map((m) => m.label),
-        'Total',
-      ];
-      const totalRow = [
-        '',
-        '',
-        '',
-        '',
-        'Total',
-        ...monthTotals.map((n) => toCurrency2(n)),
-        toCurrency2(grandTotal),
-      ];
-      const aoa = [['Form 16'], [], headers, ...rows, [], totalRow];
-
-      const worksheet = XLSX.utils.aoa_to_sheet(aoa);
-      worksheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } }];
-      worksheet['!cols'] = [
-        { wch: 8 },
-        { wch: 28 },
-        { wch: 16 },
-        { wch: 12 },
-        { wch: 22 },
-        ...new Array(12).fill({ wch: 11 }),
-        { wch: 14 },
-      ];
-
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Form 16');
-
-      const wbArray = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-      const blob = new Blob([wbArray], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      });
-      saveAs(blob, `Form16_FY${financialYearStart}-${String(financialYearStart + 1).slice(-2)}.xlsx`);
-      toast.success('Form 16 Excel generated.', { id: 'form16-excel' });
-    } catch (error) {
-      console.error('Failed to generate Form 16 Excel:', error);
-      toast.error('Failed to generate Form 16 Excel.', { id: 'form16-excel' });
-    }
-  };
-
-  useEffect(() => {
-    if (!isForm16) return;
-    if (!selectedEmployees.length) {
-      setMissingSalaryDetails([]);
-      return;
-    }
-
-    const checkMissingForFY = async () => {
-      setIsCheckingMissingSalary(true);
-      try {
-        const fyStartDate = new Date(financialYearStart, 3, 1); // 1 Apr
-        const fyEndDate = new Date(financialYearStart + 1, 2, 31); // 31 Mar
-        const nextMissing = [];
-
-        for (const emp of selectedEmployees) {
-          const employeeId = emp?.id;
-          if (!employeeId) continue;
-
-          const empName = emp?.name || 'Unknown';
-          const employmentsSnap = await getDocs(
-            query(collection(db, 'employments'), where('employeeId', '==', employeeId))
-          );
-          const firstEmploymentDocId = employmentsSnap.docs[0]?.id || '';
-          const salarySnap = await getDocs(
-            query(collection(db, 'salaries'), where('employeeId', '==', employeeId))
-          );
-
-          const salaryMonthSet = new Set(
-            salarySnap.docs
-              .map((d) => d.data())
-              .map((s) => {
-                const y = Number(s?.year);
-                const m1 = Number(s?.month);
-                if (!Number.isFinite(y) || !Number.isFinite(m1) || m1 < 1 || m1 > 12) return null;
-                const date = new Date(y, m1 - 1, 1);
-                if (date < new Date(financialYearStart, 3, 1) || date > new Date(financialYearStart + 1, 2, 1)) return null;
-                return toMonthKey(y, m1 - 1);
-              })
-              .filter(Boolean)
-          );
-
-          const expectedSet = new Set();
-          for (const docItem of employmentsSnap.docs) {
-            const row = docItem.data();
-            const startRaw = row?.joiningDate || row?.startDate;
-            const endRaw = row?.lastWorkingDate || row?.endDate || null;
-            const startDate = toDateSafe(startRaw);
-            const endDate = toDateSafe(endRaw) || new Date();
-            if (!startDate) continue;
-
-            const effectiveStart = startDate > fyStartDate ? startDate : fyStartDate;
-            const effectiveEnd = endDate < fyEndDate ? endDate : fyEndDate;
-            if (effectiveStart > effectiveEnd) continue;
-
-            let cursor = new Date(effectiveStart.getFullYear(), effectiveStart.getMonth(), 1);
-            const cap = new Date(effectiveEnd.getFullYear(), effectiveEnd.getMonth(), 1);
-            while (cursor <= cap) {
-              expectedSet.add(toMonthKey(cursor.getFullYear(), cursor.getMonth()));
-              cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
-            }
-          }
-
-          const missingKeys = Array.from(expectedSet).filter((k) => !salaryMonthSet.has(k));
-          if (missingKeys.length > 0) {
-            const monthLabels = missingKeys
-              .map((k) => {
-                const [y, m] = String(k).split('-');
-                const year = Number(y);
-                const monthIndex0 = Number(m) - 1;
-                return `${monthNameShort(monthIndex0)} ${year}`;
-              })
-              .sort((a, b) => new Date(`01 ${a}`).getTime() - new Date(`01 ${b}`).getTime());
-            nextMissing.push({
-              employeeId,
-              employmentId: firstEmploymentDocId,
-              employeeName: empName,
-              months: monthLabels,
-            });
-          }
-        }
-
-        setMissingSalaryDetails(nextMissing);
-        if (nextMissing.length > 0) {
-          setMissingSalaryPopupOpen(true);
-        }
-      } catch (err) {
-        console.error('Failed to check missing salary for Form 16:', err);
-      } finally {
-        setIsCheckingMissingSalary(false);
-      }
-    };
-
-    checkMissingForFY();
-  }, [isForm16, selectedEmployees, financialYearStart]);
+  const canGenerate = Boolean(employee);
 
   const placeOptions = Array.from(
     new Set(["Pune", "Mumbai", employment?.location].filter(Boolean))
@@ -1078,7 +577,7 @@ function OfferLetterV2({ isForm16 = false }) {
 
       <div className="bg-white rounded-lg shadow-lg mb-8">
         <TableHeader
-          title={isForm16 ? "Form 16" : "Offer Letter"}
+          title="Offer Letter"
           backButton={{
             href: isEmployeeUser ? '/employee/documents' : '/dashboard/documents',
             label: 'Back',
@@ -1091,17 +590,12 @@ function OfferLetterV2({ isForm16 = false }) {
           headerClassName="px-8 pt-8 mb-0"
           actionButtons={[
             {
-              label: isCheckingMissingSalary ? 'Checking...' : 'Generate',
+              label: 'Generate',
               icon: <FiDownload size={18} />,
               variant: 'success',
               disabled: !canGenerate,
               onClick: () => {
-                if (isForm16) {
-                  generateForm16Excel();
-                  return;
-                } else {
-                  if (!employee) return toast.error('Employee is required');
-                }
+                if (!employee) return toast.error('Employee is required');
                 setShowPDF(true);
                 setPdfKey((k) => k + 1);
               },
@@ -1121,41 +615,15 @@ function OfferLetterV2({ isForm16 = false }) {
 {!isEmployeeUser && (
 <div>
   <label className="block text-sm font-medium text-gray-700 mb-1">
-    {isForm16 ? 'Employees' : 'Employee'} <span className="text-red-500">*</span>
-    {isForm16 && (
-      <span className="ml-2 text-xs font-normal text-gray-500">(multi-select)</span>
-    )}
+    Employee <span className="text-red-500">*</span>
   </label>
 
   <Combobox
-  multiple={isForm16}
-  value={isForm16 ? selectedEmployees : employee}
+  value={employee}
   by="id"
   onChange={(next) => {
-    if (isForm16) {
-      const nextList = Array.isArray(next) ? next.filter(Boolean) : [];
-      setSelectedEmployees(nextList);
-      const active = nextList.length ? nextList[nextList.length - 1] : null;
-      const activeEmployment = employments[active?.id] || null;
-      setEmployee(active);
-      setEmployment(activeEmployment);
-      setSearchTerm('');
-      setDesignationOverride(getAutoDesignation(activeEmployment));
-      setEmployeeSignPlace(activeEmployment?.location || '');
-      const joiningDateForDoc = normalizeDateForInput(
-        activeEmployment?.joiningDate || activeEmployment?.startDate || ''
-      );
-      setDocumentGenerateDate(joiningDateForDoc || new Date().toISOString().slice(0, 10));
-      setEffectiveDate(joiningDateForDoc || '');
-      // For multi-select UX, keep field focused so next selection is immediate.
-      setTimeout(() => {
-        employeePickerInputRef.current?.focus?.();
-      }, 0);
-      return;
-    }
     const emp = next || null;
     setEmployee(emp);
-    setSelectedEmployees(emp ? [emp] : []);
     const activeEmployment = employments[emp?.id] || null;
     setEmployment(activeEmployment);
     setSearchTerm('');
@@ -1169,20 +637,14 @@ function OfferLetterV2({ isForm16 = false }) {
   }}
 >
   {({ open }) => {
-    const selectedNames = isForm16
-      ? (Array.isArray(selectedEmployees) ? selectedEmployees : [])
-          .map((e) => e?.name)
-          .filter(Boolean)
-          .join(', ')
-      : (employee?.name || '');
+    const selectedNames = employee?.name || '';
 
     return (
       <div className="relative">
         <div className="relative">
           <Combobox.Input
-            ref={employeePickerInputRef}
             className="w-full p-2 pr-20 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
-            placeholder={isForm16 ? "Select employees..." : "Select employee..."}
+            placeholder="Select employee..."
             value={open ? searchTerm : selectedNames}
             onChange={(event) => setSearchTerm(event.target.value)}
             onFocus={() => {
@@ -1201,12 +663,11 @@ function OfferLetterV2({ isForm16 = false }) {
             </Combobox.Button>
           </div>
         </div>
-    {((isForm16 ? selectedEmployees?.length > 0 : Boolean(employee)) || searchTerm) && (
+    {(employee || searchTerm) && (
       <button
         type="button"
         onClick={() => {
           setEmployee(null);
-          setSelectedEmployees([]);
           setEmployment(null);
           setSearchTerm('');
           setShowPDF(false);
@@ -1230,20 +691,13 @@ function OfferLetterV2({ isForm16 = false }) {
           <Combobox.Option
             key={emp.id}
             value={emp}
-            className={({ focus, selected }) =>
+            className={({ focus }) =>
               `cursor-pointer px-3 py-2 flex items-center justify-between gap-2 ${
                 focus ? 'bg-blue-600 text-white' : 'bg-white text-gray-900'
-              } ${isForm16 && selected && !focus ? 'bg-blue-50' : ''}`
+              }`
             }
           >
-            {({ selected }) => (
-              <>
-                <span className="flex-1 truncate">{emp.name}</span>
-                {isForm16 && selected && (
-                  <span className={`shrink-0 text-xs font-semibold ${selected ? 'text-blue-700' : ''}`}>✓</span>
-                )}
-              </>
-            )}
+            <span className="flex-1 truncate">{emp.name}</span>
           </Combobox.Option>
         ))}
 
@@ -1260,26 +714,7 @@ function OfferLetterV2({ isForm16 = false }) {
 </div>
 )}
 
-              {isForm16 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Financial Year <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={financialYearStart}
-                    onChange={(e) => setFinancialYearStart(Number(e.target.value))}
-                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
-                  >
-                    {financialYearOptions.map((fy) => (
-                      <option key={fy.value} value={fy.value}>
-                        {fy.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {!isForm16 && <div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Designation
                 </label>
@@ -1290,9 +725,9 @@ function OfferLetterV2({ isForm16 = false }) {
                   onChange={(e) => setDesignationOverride(e.target.value)}
                   placeholder="Enter designation"
                 />
-              </div>}
+              </div>
 
-              {!isForm16 && <div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Document Generate Date
                 </label>
@@ -1313,9 +748,9 @@ function OfferLetterV2({ isForm16 = false }) {
                 >
                   Joining Date
                 </button>
-              </div>}
+              </div>
 
-              {!isForm16 && <div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Effective date
                 </label>
@@ -1339,9 +774,9 @@ function OfferLetterV2({ isForm16 = false }) {
                 {/* <p className="mt-1 text-xs text-slate-500">
                   In the PDF, the joining date is a hyperlink (opens Google Calendar with that date).
                 </p> */}
-              </div>}
+              </div>
 
-              {!isForm16 && <div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Place
                 </label>
@@ -1359,9 +794,9 @@ function OfferLetterV2({ isForm16 = false }) {
                       </option>
                     ))}
                 </select>
-              </div>}
+              </div>
 
-              {!isForm16 && <div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   PF
                 </label>
@@ -1377,7 +812,7 @@ function OfferLetterV2({ isForm16 = false }) {
                     Enable PF (12% of Basic)
                   </label>
                 </div>
-              </div>}
+              </div>
 
               <div></div>
             </div>
@@ -1399,12 +834,7 @@ function OfferLetterV2({ isForm16 = false }) {
               type="button"
               disabled={!canGenerate}
               onClick={() => {
-                if (isForm16) {
-                  generateForm16Excel();
-                  return;
-                } else {
-                  if (!employee) return toast.error('Employee is required');
-                }
+                if (!employee) return toast.error('Employee is required');
                 setShowPDF(true);
                 setPdfKey(k => k + 1);
               }}
@@ -1415,47 +845,11 @@ function OfferLetterV2({ isForm16 = false }) {
               }`}
             >
               <FiDownload size={18} className="mr-2" />
-              {isCheckingMissingSalary ? 'Checking...' : 'Generate'}
+              Generate
             </button>
           </div>
         </div>
       </div>
-
-      <MissingSalaryModal
-        isOpen={Boolean(isForm16 && missingSalaryPopupOpen)}
-        onClose={() => setMissingSalaryPopupOpen(false)}
-        title="Missing Salaries"
-        summary={`Missing salary found in FY ${financialYearStart}-${String(financialYearStart + 1).slice(-2)}. Please complete salaries before generating Form 16.`}
-        rows={missingSalaryDetails.map((row) => ({
-          id: String(row.employeeId),
-          label: String(row.employeeName || 'Unknown'),
-          value: Array.isArray(row.months) ? row.months.join(', ') : '',
-          employmentHref: row.employmentId
-            ? `/employments/${String(row.employmentId)}`
-            : `/employments/add?employeeId=${String(row.employeeId)}`,
-          salaryHref: `/salaries?employeeId=${String(row.employeeId)}`,
-        }))}
-        cancelText="Cancel"
-        primaryAction={{
-          label: 'Generate Missing Salary',
-          onClick: () => {
-            const employeeIds = (Array.isArray(missingSalaryDetails) ? missingSalaryDetails : [])
-              .map((row) => String(row?.employeeId || '').trim())
-              .filter(Boolean);
-            if (!employeeIds.length) {
-              window.location.href = '/salaries';
-              return;
-            }
-            const params = new URLSearchParams();
-            params.set('autoGenerateMissing', '1');
-            params.set('employeeIds', employeeIds.join(','));
-            params.set('fyStart', String(financialYearStart));
-            params.set('aiMode', '1');
-            window.location.href = `/salaries?${params.toString()}`;
-          },
-          className: 'px-4 py-2 rounded-md border border-blue-600 text-blue-700 hover:bg-blue-50',
-        }}
-      />
 
       {showPDF && employee && employment && (
         <div className="bg-white rounded-lg shadow-lg p-4 mb-8">

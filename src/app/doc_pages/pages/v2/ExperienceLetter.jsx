@@ -13,9 +13,7 @@ import {
   Image
 } from '@react-pdf/renderer';
 
-import { db } from '@/firebase/config';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { fetchDocEmployees } from '@/utils/document';
+import { fetchDocEmployees, fetchDocEmployments, employmentMapBy } from '@/utils/document';
 import toast, { Toaster } from 'react-hot-toast';
 import { Combobox } from '@headlessui/react';
 
@@ -287,11 +285,7 @@ const [searchTerm, setSearchTerm] = useState("");
     const visible = await fetchDocEmployees(selfEmployeeId);
     setCandidates(visible);
 
-    const map = {};
-    for (const emp of visible) {
-      const qSnap = await getDocs(query(collection(db, 'employments'), where('employeeId', '==', emp.id)));
-      if (!qSnap.empty) map[emp.id] = qSnap.docs[0].data();
-    }
+    const map = employmentMapBy(await fetchDocEmployments(selfEmployeeId), 'any');
     setEmployments(map);
 
     if (selfEmployeeId && visible.length > 0) {

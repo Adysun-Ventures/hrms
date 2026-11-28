@@ -1,14 +1,14 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from '@/lib/navigation';
-import { FiUser, FiMapPin, FiShield, FiEdit, FiBook } from 'react-icons/fi';
+import { FaRupeeSign } from 'react-icons/fa';
+import { FiBook, FiEdit, FiMapPin, FiRefreshCw, FiShield, FiUser } from 'react-icons/fi';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { formatDateToDayMonYear, formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
 import { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { getAdminNameById, getEmployeeNameById, getEmployeeSelf,getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
-import { FaRupeeSign, FaSyncAlt } from "react-icons/fa";
 
 
 
@@ -192,7 +192,7 @@ export default function EmployeeProfilePage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           actionButtons={[
@@ -280,7 +280,7 @@ export default function EmployeeProfilePage() {
           {/* Identification Documents */}
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-              <FiShield className="mr-2" /> Identification Decument
+              <FiShield className="mr-2" /> Identification Document
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

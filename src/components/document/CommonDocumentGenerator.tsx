@@ -1,12 +1,13 @@
 
 import { useEffect } from 'react';
 import Link from '@/lib/link';
-import { getDocumentTemplatesForRole } from '@/utils/document';
+import { getDocumentGroupsForRole } from '@/utils/document';
 import type { DocumentRole } from '@/templates/documents';
 
 export default function CommonDocumentGenerator({ role }: { role: DocumentRole }) {
-  const templates = getDocumentTemplatesForRole(role);
-  const hrefs = templates.map((t) => (role === 'admin' ? t.adminHref : t.employeeHref));
+  const groups = getDocumentGroupsForRole(role);
+  const hrefOf = (t: { adminHref: string; employeeHref: string }) => (role === 'admin' ? t.adminHref : t.employeeHref);
+  const hrefs = groups.flatMap((g) => g.items.map(hrefOf));
 
   // Dev only: `next dev` builds a route on first visit, which made the first card click slow.
   // Request each card route in the background (one at a time) so it's built before the click.
@@ -28,21 +29,26 @@ export default function CommonDocumentGenerator({ role }: { role: DocumentRole }
 
   return (
     <div className="pt-6">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {templates.map((doc, i) => (
-          <Link
-            key={doc.key}
-            href={hrefs[i]}
-            className="block bg-white p-6 rounded-lg shadow-sm hover:shadow-md border border-gray-100"
-          >
-            <div className="flex items-center mb-3">
-              <div className="p-2 bg-blue-50 rounded-lg text-blue-600 mr-3">{doc.icon}</div>
-              <h2 className="text-lg font-semibold text-slate-800">{doc.title}</h2>
+      {groups.map((g, gi) => (
+          <section key={g.label} className={gi ? 'mt-6 pt-6 border-t border-gray-200' : ''}>
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">{g.label}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {g.items.map((doc) => (
+                <Link
+                  key={doc.key}
+                  href={hrefOf(doc)}
+                  className="block bg-white p-6 rounded-lg shadow-sm hover:shadow-md border border-gray-100"
+                >
+                  <div className="flex items-center mb-3">
+                    <div className={`p-2 rounded-lg mr-3 ${g.iconClass}`}>{doc.icon}</div>
+                    <h2 className="text-lg font-semibold text-slate-800">{doc.title}</h2>
+                  </div>
+                  <p className="text-slate-800 text-sm">{doc.description}</p>
+                </Link>
+              ))}
             </div>
-            <p className="text-slate-800 text-sm">{doc.description}</p>
-          </Link>
+          </section>
         ))}
-      </div>
     </div>
   );
 }

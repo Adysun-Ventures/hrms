@@ -3,8 +3,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from '@/lib/navigation';
 import Link from '@/lib/link';
 import { useForm, Controller } from 'react-hook-form';
-import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiX } from 'react-icons/fi';
-import { FaSyncAlt } from 'react-icons/fa';
+import { FaBroom } from 'react-icons/fa6';
+import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiRefreshCw, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { getEmployee, updateEmployee, checkUserByPhone, validatePANFormat, checkPANExistsAnywhere } from '@/utils/firebaseUtils';
 import { Employee } from '@/types';
@@ -12,7 +12,6 @@ import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
-import { FaBroom } from 'react-icons/fa6';
 
 
 
@@ -339,7 +338,7 @@ export default function EditEmployeePage() {
               className="p-1 rounded-full border border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               aria-label="Reload"
             >
-              <FaSyncAlt size={14} />
+              <FiRefreshCw size={14} />
             </button>
           }
           actionButtons={[
@@ -812,7 +811,7 @@ export default function EditEmployeePage() {
                         <button
                           type="button"
                           onClick={addEducationEntry}
-                          className="p-2 bg-green-100 text-green-600 rounded-full hover:bg-green-200 transition-colors"
+                          className="p-2 bg-white text-green-600 rounded-full hover:bg-green-50 transition-colors border border-green-300"
                           title={`Add ${getNextEntryType() === '12th' ? '12th Standard' : 'Diploma'} entry`}
                         >
                           <FiPlus className="w-4 h-4" />
@@ -824,7 +823,7 @@ export default function EditEmployeePage() {
                         <button
                           type="button"
                           onClick={() => removeEducationEntry(entry.id)}
-                          className="p-2 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors"
+                          className="p-2 bg-white text-red-600 rounded-full hover:bg-red-50 transition-colors border border-red-300"
                           title="Remove this entry"
                         >
                           <FiX className="w-4 h-4" />

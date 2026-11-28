@@ -1,7 +1,7 @@
 
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useRouter } from '@/lib/navigation';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiChevronLeft } from 'react-icons/fi';
 
 export default function EmployeeCompanyInformationPage() {
   const router = useRouter();
@@ -74,9 +74,9 @@ A2, 704, Kanchanpushp Society Kavesar, Thane West, Thane, Maharashtra - 400607`,
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="justify-self-start inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-200 text-sm"
+                className="justify-self-start inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-sm"
               >
-                <FiArrowLeft className="w-4 h-4" />
+                <FiChevronLeft className="w-4 h-4" />
                 Back
               </button>
 

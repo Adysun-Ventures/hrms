@@ -17,6 +17,7 @@ import {
   buildProfessionalReferencesArray,
 } from '@/utils/professionalReferenceEmployment';
 import { Employment, Employee } from '@/types';
+import { FaBroom, FaHandSparkles } from 'react-icons/fa6';
 import { FiCheckCircle, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
@@ -28,8 +29,6 @@ import {
   EMPLOYMENT_ID_NUMBER_MIN,
   randomEmploymentIdSuffix,
 } from '@/constants/employmentJobOptions';
-import { FaHandSparkles } from 'react-icons/fa6';
-import { FaBroom } from 'react-icons/fa6';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
 
@@ -1644,7 +1643,7 @@ export default function AddEmploymentPage() {
                       <button
                         type="button"
                         onClick={generateRandomEmploymentId}
-                        className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-white text-blue-700 rounded-md hover:bg-blue-50 transition whitespace-nowrap border border-blue-300"
                       >
                         <FiRefreshCw className="w-4 h-4" />
                         Random
@@ -1977,7 +1976,7 @@ export default function AddEmploymentPage() {
                         <button
                           type="button"
                           onClick={handleCreateIncrementsWithAi}
-                          className="px-3 py-1 text-xs bg-blue-600 text-white border border-blue-700 rounded-md hover:bg-blue-700 inline-flex items-center gap-1.5"
+                          className="px-3 py-1 text-xs bg-white text-blue-600 border border-blue-600 rounded-full hover:bg-blue-50 inline-flex items-center gap-1.5"
                         >
                           <FaHandSparkles className="w-4 h-4" />
                           Create with AI
@@ -1987,7 +1986,7 @@ export default function AddEmploymentPage() {
                     <button
                       type="button"
                       onClick={handleAddIncrement}
-                      className="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-md hover:bg-green-200 inline-flex items-center gap-1"
+                      className="px-3 py-1 text-sm bg-white text-green-700 rounded-md hover:bg-green-50 inline-flex items-center gap-1 border border-green-300"
                     >
                       <FiPlus className="w-4 h-4" />
                       Add Increment
@@ -2064,7 +2063,7 @@ export default function AddEmploymentPage() {
                             <button
                               type="button"
                               onClick={() => setIncrementDeleteIndex(index)}
-                              className="border border-gray-300 rounded-md p-2 w-10 h-10 flex items-center justify-center bg-red-100 text-red-600 hover:text-red-900"
+                              className="border rounded-md p-2 w-10 h-10 flex items-center justify-center bg-white text-red-600 hover:text-red-900 border-red-300"
                               title={`Delete Increment ${index + 1}`}
                             >
                               <FiTrash2 className="w-5 h-5" />
@@ -2830,7 +2829,7 @@ export default function AddEmploymentPage() {
                     <button
                       type="button"
                       onClick={closeIncrementDeleteModal}
-                      className="px-4 py-2 rounded-md bg-gray-100 text-gray-800 hover:bg-gray-200 inline-flex items-center gap-2"
+                      className="px-4 py-2 rounded-md bg-white text-gray-800 hover:bg-gray-50 inline-flex items-center gap-2 border border-gray-300"
                     >
                       <FiX className="w-4 h-4" />
                       Cancel

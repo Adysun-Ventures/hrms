@@ -13,15 +13,18 @@ import {
   Image
 } from "@react-pdf/renderer";
 
-import { db } from "@/firebase/config";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { fetchDocEmployees } from '@/utils/document';
+import { fetchDocEmployees, fetchDocEmploymentsFor } from '@/utils/document';
 import toast, { Toaster } from "react-hot-toast";
 import { Combobox } from "@headlessui/react";
 import { useAuth } from "@/context/AuthContext";
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
 import { formatDateToDayMonYear } from "@/utils/documentUtils";
+import { offerLetterStyles } from "@/components/pdf/PDFStyles";
+import { CtcBreakdownTable, computeCtcBreakdown } from "@/components/pdf/CtcBreakdownTable";
+import { BODY_FONT_FAMILY, ensureDocumentFonts } from "@/components/pdf/documentFont";
+
+ensureDocumentFonts();
 
 /* ---------------- COMPANY DATA ---------------- */
 const COMPANY_DATA = {
@@ -166,6 +169,18 @@ const DateDropdown = ({ value, onChange }) => {
 };
 
 
+const toDateMs = (value) => {
+  if (!value) return 0;
+  const d = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
+  return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+};
+
+/** Latest dated increment with a CTC (the employee's current revised package), or null. */
+export const getLatestIncrement = (employment) =>
+  (Array.isArray(employment?.increments) ? employment.increments : [])
+    .filter((inc) => toDateMs(inc?.incrementDate) && Number(inc?.incrementedCtc) > 0)
+    .sort((a, b) => toDateMs(b.incrementDate) - toDateMs(a.incrementDate))[0] || null;
+
 /* ---------------- PDF COMPONENT ---------------- */
 const AppraisalLetterPDF = ({
   employee,
@@ -175,7 +190,9 @@ const AppraisalLetterPDF = ({
   documentGenerateDate,
   signPlace,
   oldDesignation,
-  newDesignation
+  newDesignation,
+  variablePay,
+  enablePF
 }) => {
   const employeeName = employee?.name || "";
   const shortName = employeeName.split(" ")[0];
@@ -183,6 +200,7 @@ const AppraisalLetterPDF = ({
   const formattedRevised = Number(revisedCTC).toLocaleString("en-IN");
   const formattedEffective = formatDate(effectiveDate);
   const today = formatDate(documentGenerateDate || new Date());
+  const ctc = computeCtcBreakdown({ joiningCtc: revisedCTC, joiningVariablePay: variablePay }, enablePF);
   
 
   return (
@@ -275,39 +293,62 @@ const AppraisalLetterPDF = ({
           Thank you for being an integral part of our team. We look forward to seeing your continued growth and success.
         </Text>
 
-        <Text style={{ marginBottom: 10, fontWeight: "bold", textDecoration: "underline" }}>
-          Acknowledgement and Acceptance
-        </Text>
-        <Text style={{ marginBottom: 10 }}>
-          I hereby acknowledge that I have read, understood, and agreed to the terms and conditions outlined in this increment letter. I accept the terms of this increment letter with Adysun Ventures Private Limited.
-        </Text>
-        <Text style={{ marginBottom: 6 }}>
-          Candidate Name: <Text style={{ fontWeight: "bold" }}>{toTitleCase(employeeName)}</Text>
-        </Text>
-        <Text style={{ marginBottom: 10 }}>Signature: ________________________________</Text>
+        <GlobalPDFFooter/>
+      </Page>
 
-        {/* SIGN */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 40 }}>
-          <View>
-            <Text style={{ marginTop: 4 }}>
-              <Text style={{ fontWeight: "bold" }}>Place:</Text> {signPlace || "-"}
-            </Text>
-            <Text style={{ marginTop: 4 }}>
-              <Text style={{ fontWeight: "bold" }}>Date:</Text> {today}
-            </Text>
-          </View>
+      {/* Revised CTC breakup — same layout as the offer letter's CTC page */}
+      <Page
+        size="A4"
+        style={{
+          ...offerLetterStyles.page,
+          paddingTop: 35,
+          paddingRight: 35,
+          paddingLeft: 35,
+          fontFamily: BODY_FONT_FAMILY,
+          fontSize: 10
+        }}
+      >
+        <GlobalPDFHeader />
+        <View style={{ borderBottom: "1px solid #000", marginBottom: 8 }} />
+        <CtcBreakdownTable ctc={ctc} enablePF={enablePF} />
 
-          <View style={{ width: "45%", textAlign: "right" }}>
-            <Image
-              src={COMPANY_DATA.signature}
-              style={{ width: 120, height: 50, marginBottom: 4, alignSelf: "flex-end" }}
-            />
-            <Text style={{ fontWeight: "bold" }}>{COMPANY_DATA.hrName}</Text>
-            <Text>{COMPANY_DATA.hrDesignation}</Text>
-            <Text>{COMPANY_DATA.hrEmail}</Text>
+        <View style={{ borderBottom: "1px solid #000", marginVertical: 8 }} />
+
+        <View>
+          <Text style={{ fontSize: 12, fontWeight: "bold", marginBottom: 6, textDecoration: "underline" }}>
+            Acknowledgement and Acceptance
+          </Text>
+          <Text style={{ lineHeight: 1.4, marginBottom: 10 }}>
+            I hereby acknowledge that I have read, understood, and agreed to the terms and conditions outlined in this increment letter. I accept the terms of this increment letter with Adysun Ventures Private Limited.
+          </Text>
+          <Text style={{ marginBottom: 6 }}>
+            Candidate Name: <Text style={{ fontWeight: "bold" }}>{toTitleCase(employeeName)}</Text>
+          </Text>
+          <Text style={{ marginBottom: 10 }}>Signature: ________________________________</Text>
+
+          {/* SIGN */}
+          <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 18 }}>
+            <View>
+              <Text style={{ marginTop: 4 }}>
+                <Text style={{ fontWeight: "bold" }}>Place:</Text> {signPlace || "-"}
+              </Text>
+              <Text style={{ marginTop: 4 }}>
+                <Text style={{ fontWeight: "bold" }}>Date:</Text> {today}
+              </Text>
+            </View>
+
+            <View style={{ width: "45%", textAlign: "right" }}>
+              <Image
+                src={COMPANY_DATA.signature}
+                style={{ width: 120, height: 50, marginBottom: 4, alignSelf: "flex-end" }}
+              />
+              <Text style={{ fontWeight: "bold" }}>{COMPANY_DATA.hrName}</Text>
+              <Text>{COMPANY_DATA.hrDesignation}</Text>
+              <Text>{COMPANY_DATA.hrEmail}</Text>
+            </View>
           </View>
         </View>
-        <GlobalPDFFooter/>
+        <GlobalPDFFooter />
       </Page>
     </Document>
   );
@@ -323,6 +364,8 @@ export default function AppraisalLetterV2() {
   const [currentCTC, setCurrentCTC] = useState("");
   const [percentIncrease, setPercentIncrease] = useState("");
   const [revisedCTC, setRevisedCTC] = useState("");
+  const [variablePay, setVariablePay] = useState("");
+  const [enablePF, setEnablePF] = useState(false);
   const [effectiveDate, setEffectiveDate] = useState("");
   const [documentGenerateDate, setDocumentGenerateDate] = useState(new Date().toISOString().slice(0, 10));
   const [oldDesignation, setOldDesignation] = useState("");
@@ -351,9 +394,11 @@ export default function AppraisalLetterV2() {
   const getEmploymentForEmployee = async (employeeId) => {
     if (!employeeId) return null;
     if (employments[employeeId]) return employments[employeeId];
-    const qSnap = await getDocs(query(collection(db, "employments"), where("employeeId", "==", employeeId)));
-    if (qSnap.empty) return null;
-    const nextEmployment = qSnap.docs[0].data();
+    const rows = await fetchDocEmploymentsFor(employeeId, selfEmployeeId);
+    if (!rows.length) return null;
+    // Latest employment record (an employee can have several).
+    const nextEmployment = [...rows]
+      .sort((a, b) => toDateMs(b?.startDate || b?.joiningDate) - toDateMs(a?.startDate || a?.joiningDate))[0];
     setEmployments((prev) => ({ ...prev, [employeeId]: nextEmployment }));
     return nextEmployment;
   };
@@ -361,20 +406,19 @@ export default function AppraisalLetterV2() {
   const autoFillFromEmployment = (empEmployment) => {
     if (!empEmployment) return;
 
+    // Current CTC = latest revised CTC; top-level incrementedCtc can just mirror joining CTC.
+    const latest = getLatestIncrement(empEmployment);
     const inferredCurrentCtc =
+      latest?.incrementedCtc ||
       empEmployment?.incrementedCtc ||
       empEmployment?.newSalary ||
       empEmployment?.joiningCtc ||
       empEmployment?.salary ||
       "";
     const inferredOldDesignation =
+      latest?.newDesignation ||
       empEmployment?.designation ||
       empEmployment?.jobTitle ||
-      "";
-    const inferredNewDesignation =
-      empEmployment?.increments?.[0]?.newDesignation ||
-      empEmployment?.newDesignation ||
-      inferredOldDesignation ||
       "";
     const inferredIncrementDate = normalizeDateForInput(
       empEmployment?.incrementDate ||
@@ -383,14 +427,23 @@ export default function AppraisalLetterV2() {
       ""
     );
 
-    if (inferredCurrentCtc) setCurrentCTC(String(inferredCurrentCtc));
+    setCurrentCTC(inferredCurrentCtc ? String(inferredCurrentCtc) : "");
+    setPercentIncrease("");
+    setRevisedCTC("");
+    // Latest package's variable pay / PF (increment if one exists, else joining).
+    const inferredVariable = latest ? latest.incrementVariablePay : empEmployment?.joiningVariablePay;
+    setVariablePay(inferredVariable ? String(inferredVariable) : "");
+    setEnablePF(Boolean(latest ? latest.incrementPfIncluded : empEmployment?.joiningPfIncluded));
     if (inferredOldDesignation) setOldDesignation(inferredOldDesignation);
-    if (inferredNewDesignation) setNewDesignation(inferredNewDesignation);
+    if (inferredOldDesignation) setNewDesignation(inferredOldDesignation);
     if (inferredIncrementDate) {
       setEffectiveDate(inferredIncrementDate);
       setDocumentGenerateDate(inferredIncrementDate);
     }
   };
+
+  const invalidVariable =
+    variablePay !== "" && (Number(variablePay) < 0 || Number(variablePay) > Number(revisedCTC || 0));
 
   const canGenerate = Boolean(
     employee &&
@@ -398,6 +451,7 @@ export default function AppraisalLetterV2() {
     percentIncrease &&
     Number(percentIncrease) > 0 &&
     revisedCTC &&
+    !invalidVariable &&
     effectiveDate &&
     documentGenerateDate
   );
@@ -429,6 +483,7 @@ export default function AppraisalLetterV2() {
     if (!percentIncrease) return toast.error("Enter % increase");
     if (invalidPercent) return toast.error("% increase must be greater than 0");
     if (!revisedCTC) return toast.error("Revised CTC missing");
+    if (invalidVariable) return toast.error("Variable pay must be between 0 and revised CTC");
     if (!effectiveDate) return toast.error("Select effective date");
     if (!documentGenerateDate) return toast.error("Select document generate date");
     setShowPDF(true);
@@ -604,6 +659,39 @@ export default function AppraisalLetterV2() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Revised Variable Pay (Annual)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    className="w-full p-2 border rounded-md"
+                    placeholder="0"
+                    value={variablePay}
+                    onChange={(e) => setVariablePay(e.target.value)}
+                  />
+                  {invalidVariable && (
+                    <p className="mt-1 text-xs text-red-600">Must be between 0 and revised CTC</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">PF</label>
+                  <div className="w-full p-2 border border-gray-300 rounded-md bg-white flex items-center gap-2">
+                    <input
+                      id="increment-enable-pf"
+                      type="checkbox"
+                      checked={enablePF}
+                      onChange={(e) => setEnablePF(e.target.checked)}
+                      className="h-4 w-4"
+                    />
+                    <label htmlFor="increment-enable-pf" className="text-sm text-gray-700">
+                      Enable PF (12% of Basic)
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     Document Generate Date <span className="text-red-500">*</span>
                   </label>
                   <DateDropdown value={documentGenerateDate} onChange={setDocumentGenerateDate} />
@@ -706,6 +794,8 @@ export default function AppraisalLetterV2() {
                     signPlace={employment?.location || "Pune"}
                     oldDesignation={oldDesignation}
                     newDesignation={newDesignation}
+                    variablePay={variablePay}
+                    enablePF={enablePF}
                   />
                 }
                 fileName={`Appraisal_${employee.name}.pdf`}
@@ -729,6 +819,8 @@ export default function AppraisalLetterV2() {
                 signPlace={employment?.location || "Pune"}
                 oldDesignation={oldDesignation}
                 newDesignation={newDesignation}
+                variablePay={variablePay}
+                enablePF={enablePF}
               />
             </PDFViewer>
           </div>

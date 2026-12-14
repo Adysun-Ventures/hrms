@@ -139,8 +139,9 @@ export default function EmployeeDashboardPage() {
   // Card buttons cover view/edit; these are the extra tasks.
   const actions = [
     editable && { href: '/salaries/add?from=employee', icon: <FaRupeeSign />, label: 'Add Salary', tone: 'text-green-600' },
-    editable && jobId && {
-      href: `/employments/${jobId}/edit#resignation`, icon: <FiUserMinus />,
+    // No employment record yet → resignation lives on it, so add one first.
+    editable && {
+      href: jobId ? `/employments/${jobId}/edit#resignation` : '/employments/add', icon: <FiUserMinus />,
       label: resigned ? 'Update Resignation' : 'Mark Resignation', tone: 'text-red-600',
     },
     { href: '/employee/company-information', icon: <FiInfo />, label: 'Company Info', tone: 'text-slate-600' },

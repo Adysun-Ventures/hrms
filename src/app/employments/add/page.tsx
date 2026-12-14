@@ -20,6 +20,7 @@ import { Employment, Employee } from '@/types';
 import { FaBroom } from 'react-icons/fa6';
 import { FiCheckCircle, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
+import EmploymentIdSuggestions, { useGenNewEmploymentId } from '@/components/ui/EmploymentIdSuggestions';
 import TableHeader from '@/components/ui/TableHeader';
 import CustomDateInput from '@/components/ui/CustomDateInput';
 import { useAuth } from '@/context/AuthContext';
@@ -27,7 +28,6 @@ import {
   EMPLOYMENT_DESIGNATION_BY_DEPARTMENT,
   EMPLOYMENT_ID_NUMBER_MAX,
   EMPLOYMENT_ID_NUMBER_MIN,
-  randomEmploymentIdSuffix,
 } from '@/constants/employmentJobOptions';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
@@ -131,7 +131,6 @@ export default function AddEmploymentPage() {
   const [incrementDeleteIndex, setIncrementDeleteIndex] = useState<number | null>(null);
   // NOTE: reverse-sync removed (no sibling input auto-updates)
   // Salary breakdown sections removed as requested.
-  const generatedEmploymentIdsRef = useRef<Set<string>>(new Set());
   const hasInitializedIncrementsRef = useRef(false);
   const incrementFormulaBaseRef = useRef<Record<number, string>>({});
 
@@ -657,25 +656,8 @@ export default function AddEmploymentPage() {
 
   // Ensure ADV prefix is maintained in employmentId
   const employmentId = watch('employmentId');
-  const generateRandomEmploymentId = async () => {
-    const maxAttempts = 30;
-    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-      const randomNumber = randomEmploymentIdSuffix();
-      const candidate = `ADV${randomNumber}`;
-
-      if (generatedEmploymentIdsRef.current.has(candidate)) continue;
-
-      const { isUnique } = await checkEmploymentIdUnique(candidate);
-      if (!isUnique) continue;
-
-      generatedEmploymentIdsRef.current.add(candidate);
-      setValue('employmentId', candidate, { shouldValidate: true, shouldDirty: true });
-      toast.success('Random Employment ID generated');
-      return;
-    }
-
-    toast.error('Could not generate unique Employment ID. Try again.');
-  };
+  const pickEmploymentId = (value: string) => setValue('employmentId', value, { shouldValidate: true, shouldDirty: true });
+  const generateRandomEmploymentId = useGenNewEmploymentId(pickEmploymentId);
   useEffect(() => {
     if (employmentId && !employmentId.startsWith('ADV')) {
       // If user tries to remove ADV prefix, restore it
@@ -1462,9 +1444,10 @@ export default function AddEmploymentPage() {
                         className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-white text-blue-700 rounded-md hover:bg-blue-50 transition whitespace-nowrap border border-blue-300"
                       >
                         <FiRefreshCw className="w-4 h-4" />
-                        Random
+                        Gen New
                       </button>
                     </div>
+                    <EmploymentIdSuggestions onPick={pickEmploymentId} />
                     {errors.employmentId && (
                       <p className="mt-1 text-sm text-red-600">{errors.employmentId.message}</p>
                     )}

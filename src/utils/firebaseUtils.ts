@@ -624,6 +624,10 @@ export const checkEmploymentIdUnique = async (employmentId: string, excludeId?: 
   }>;
 };
 
+/** Random ADV IDs that no employment record (active or ended) uses. */
+export const getFreeEmploymentIds = async (count = 4): Promise<string[]> =>
+  (await apiPost('/api/lookup', { kind: 'freeEmploymentIds', count })).ids || [];
+
 export const getEmployment = async (id: string) => {
   try {
     

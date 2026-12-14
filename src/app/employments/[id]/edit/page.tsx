@@ -11,10 +11,11 @@ import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { getEmployment, getEmployee, updateEmployment, checkEmploymentIdUnique, updateEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employment, Employee } from '@/types';
 import toast, { Toaster } from 'react-hot-toast';
+import EmploymentIdSuggestions, { useGenNewEmploymentId } from '@/components/ui/EmploymentIdSuggestions';
 import TableHeader from '@/components/ui/TableHeader';
 import CustomDateInput from '@/components/ui/CustomDateInput';
 import { useAuth } from '@/context/AuthContext';
-import { EMPLOYMENT_ID_NUMBER_MAX, EMPLOYMENT_ID_NUMBER_MIN, randomEmploymentIdSuffix } from '@/constants/employmentJobOptions';
+import { EMPLOYMENT_ID_NUMBER_MAX, EMPLOYMENT_ID_NUMBER_MIN } from '@/constants/employmentJobOptions';
 import {
   PROFESSIONAL_REFERENCE_DIRECTORY,
   PROFESSIONAL_REFERENCE_NAME_OPTIONS,
@@ -85,7 +86,6 @@ export default function EditEmploymentPage() {
   const [originalEmployment, setOriginalEmployment] = useState<Employment | null>(null);
   const [showIncrementDetails, setShowIncrementDetails] = useState(false);
   const [incrementDeleteIndex, setIncrementDeleteIndex] = useState<number | null>(null);
-  const generatedEmploymentIdsRef = useRef<Set<string>>(new Set());
   const hasInitializedIncrementsRef = useRef(false);
   const incrementFormulaBaseRef = useRef<Record<number, string>>({});
   useForm({
@@ -110,25 +110,8 @@ export default function EditEmploymentPage() {
     } as Partial<EmploymentFormData>,
   });
   const breadcrumbEmployeeId = watch('employeeId') || originalEmployment?.employeeId || '';
-  const generateRandomEmploymentId = async () => {
-    const maxAttempts = 30;
-    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-      const randomNumber = randomEmploymentIdSuffix();
-      const candidate = `ADV${randomNumber}`;
-
-      if (generatedEmploymentIdsRef.current.has(candidate)) continue;
-
-      const { isUnique } = await checkEmploymentIdUnique(candidate, id);
-      if (!isUnique) continue;
-
-      generatedEmploymentIdsRef.current.add(candidate);
-      setValue('employmentId', candidate as any, { shouldValidate: true, shouldDirty: true });
-      toast.success('Random Employment ID generated');
-      return;
-    }
-
-    toast.error('Could not generate unique Employment ID. Try again.');
-  };
+  const pickEmploymentId = (value: string) => setValue('employmentId', value as any, { shouldValidate: true, shouldDirty: true });
+  const generateRandomEmploymentId = useGenNewEmploymentId(pickEmploymentId);
   // Dynamic increments field array
   const {
     fields: incrementFields,
@@ -1418,9 +1401,10 @@ export default function EditEmploymentPage() {
                       className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-white text-blue-700 rounded-md hover:bg-blue-50 transition whitespace-nowrap border border-blue-300"
                     >
                       <FiRefreshCw className="w-4 h-4" />
-                      Random
+                      Gen New
                     </button>
                   </div>
+                  <EmploymentIdSuggestions onPick={pickEmploymentId} />
                 </div>
 
                 {/* Joining CTC and In-hand CTC removed from this section */}

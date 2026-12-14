@@ -35,11 +35,3 @@ export const EMPLOYMENT_DESIGNATION_BY_DEPARTMENT: Record<string, string[]> = {
 /** Employment ID suffix after `ADV`: allowed range for Add / Edit employment */
 export const EMPLOYMENT_ID_NUMBER_MIN = 1;
 export const EMPLOYMENT_ID_NUMBER_MAX = 999;
-
-/** Uniform random integer in [EMPLOYMENT_ID_NUMBER_MIN, EMPLOYMENT_ID_NUMBER_MAX] */
-export function randomEmploymentIdSuffix(): number {
-  return (
-    Math.floor(Math.random() * (EMPLOYMENT_ID_NUMBER_MAX - EMPLOYMENT_ID_NUMBER_MIN + 1)) +
-    EMPLOYMENT_ID_NUMBER_MIN
-  );
-}

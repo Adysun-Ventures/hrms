@@ -9,6 +9,7 @@ const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpp
  *  - phone (signed in): { user: { id, userType } | null }
  *  - name  (signed in): { name }
  *  - employmentId (signed in): { isUnique, existingEmployment }  (only active records conflict)
+ *  - freeEmploymentIds (signed in): { ids }  random ADV<1-999> IDs no employment record has ever used
  */
 export default async function handler(req: Request) {
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
@@ -71,6 +72,20 @@ export default async function handler(req: Request) {
         employmentStatus: x.employmentStatus ?? null,
       },
     });
+  }
+
+  if (kind === 'freeEmploymentIds') {
+    const count = Math.min(Math.max(Number(body?.count) || 4, 1), 10);
+    const snap = await db.collection('employments').select('employmentId').get();
+    // Compare numbers so ADV023 and ADV23 count as the same ID.
+    const used = new Set(snap.docs.map((d) => Number(String(d.get('employmentId') || '').replace(/^ADV/i, ''))));
+    const free: number[] = [];
+    for (let n = 1; n <= 999; n += 1) if (!used.has(n)) free.push(n);
+    for (let i = free.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [free[i], free[j]] = [free[j], free[i]];
+    }
+    return Response.json({ ids: free.slice(0, count).map((n) => `ADV${n}`) });
   }
 
   return Response.json({ error: 'Unknown lookup' }, { status: 400 });

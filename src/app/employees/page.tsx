@@ -12,6 +12,8 @@ import { useEmployments, useEmploymentsByEmployee } from '@/hooks/useEmployments
 import { useSalariesByEmployee } from '@/hooks/useSalaries';
 import Pagination from '@/components/ui/Pagination';
 import Link from '@/lib/link';
+import { Bar, SECTION_TONE } from '@/components/ui/CompletionMeter';
+import { EMPLOYMENT_FIELDS, PERSONAL_FIELDS, fieldCompletion, salaryCompletion, type Completion } from '@/utils/completion';
 
 
 
@@ -160,6 +162,34 @@ const TotalSalaryCreditsDisplay = ({ employeeId }: { employeeId: string }) => {
 
   return <span>{salaries.length}</span>;
 };
+// Profile / Employment / Salary completion as three tiny bars; hover shows what's missing.
+const CompletionCell = ({ employee }: { employee: any }) => {
+  const { data: emps = [] } = useEmploymentsByEmployee(employee.id);
+  const { data: salaries = [] } = useSalariesByEmployee(employee.id);
+  const job = (emps as any[]).find((e) => !e.endDate) || emps[0];
+  const rows: [string, keyof typeof SECTION_TONE, Completion][] = [
+    ['Pro', 'personal', fieldCompletion(employee, PERSONAL_FIELDS)],
+    ['Emp', 'employment', fieldCompletion(job, EMPLOYMENT_FIELDS)],
+    ['Sal', 'salary', salaryCompletion(emps as any[], salaries as any[])],
+  ];
+  const names = { personal: 'Profile', employment: 'Employment', salary: 'Salary' };
+  return (
+    <div className="flex flex-col gap-0.5 w-32 mx-auto">
+      {rows.map(([short, key, c]) => (
+        <div
+          key={key}
+          className="flex items-center gap-1.5 text-[10px] leading-3"
+          title={`${names[key]}: ${c.done}/${c.total}${c.missing.length ? ` · Missing: ${c.missing.map((m) => m.label).join(', ')}` : ''}`}
+        >
+          <span className={`w-6 font-semibold ${SECTION_TONE[key].text}`}>{short}</span>
+          <Bar pct={c.pct} label={`${names[key]} completion`} tone={SECTION_TONE[key].bg} className="flex-1" />
+          <span className="w-7 text-right text-gray-600">{c.total ? `${c.pct}%` : '-'}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 interface SalaryActionButtonProps {
   employeeId: string;
 }
@@ -690,6 +720,9 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
                   <th className="px-6 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap w-[12%]">
                     Total Sal.
                   </th>
+                  <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap" title="Pro = Profile, Emp = Employment, Sal = Salary months">
+                    Completion
+                  </th>
                   <th className="px-6 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap w-[8%]">
                     Status
                   </th>
@@ -732,6 +765,9 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
                       <div className="text-sm text-gray-900">
                         <TotalSalaryCreditsDisplay employeeId={employee.id} />
                       </div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <CompletionCell employee={employee} />
                     </td>
                    <td className="px-6 py-2 whitespace-nowrap text-center">
                       <EmployeeStatusToggle

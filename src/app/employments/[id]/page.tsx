@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from '@/lib/navigation';
 import Link from '@/lib/link';
 import { FaRupeeSign, FaTimes } from 'react-icons/fa';
@@ -14,9 +14,6 @@ import { useEmployeeSelfSalariesByEmployee, useSalariesByEmployee } from '@/hook
 import { formatDateToDayMonYear, formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
 import { useAuth } from '@/context/AuthContext';
 import { getAdminNameById, getEmployeeNameById } from '@/utils/firebaseUtils';
-import IdCardFront, { type EmployeeIdCardData } from '@/components/id-card/IdCardFront';
-import IdCardBack from '@/components/id-card/IdCardBack';
-import { toCanvas } from 'html-to-image';
 import { downloadElementAsMultiPagePdf } from '@/utils/employmentViewPdfDownload';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
@@ -196,27 +193,8 @@ function whereEmployedRaw(employment: any): string {
   return s;
 }
 
-async function waitForImages(node: HTMLElement) {
-  const images = node.querySelectorAll('img');
-  await Promise.all(
-    Array.from(images).map((img) =>
-      img.complete
-        ? Promise.resolve()
-        : new Promise((res, rej) => {
-            img.onload = res;
-            img.onerror = rej;
-          })
-    )
-  );
-}
-
-function settleLayout(): Promise<void> {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve());
-    });
-  });
-}
+// Public verification page (old printed ID-card QR codes point here).
+const EMP_DETAILS_URL = 'https://hrms.adysunventures.com/emp_details';
 
 export default function EmploymentViewPage() {
 
@@ -226,10 +204,6 @@ export default function EmploymentViewPage() {
   const [employmentFullPagePdfLoading, setEmploymentFullPagePdfLoading] = useState(false);
   const [createdByName, setCreatedByName] = useState<string>('');
   const [updatedByName, setUpdatedByName] = useState<string>('');
-  const frontRenderRef = useRef<HTMLDivElement | null>(null);
-  const backRenderRef = useRef<HTMLDivElement | null>(null);
-  const [frontPng, setFrontPng] = useState<string>('');
-  const [backPng, setBackPng] = useState<string>('');
 
   const isEmployeeUser = currentUserData?.userType === 'employee';
   const Layout: any = isEmployeeUser ? EmployeeLayout : DashboardLayout;
@@ -357,79 +331,6 @@ export default function EmploymentViewPage() {
     Boolean((employment as any)?.isResignation) ||
     Boolean((employment as any)?.is_resigned) ||
     String((employment as any)?.employmentStatus || '').toLowerCase() === 'resigned';
-
-  const idCardData: EmployeeIdCardData = useMemo(
-    () => ({
-      name: String((employee as any)?.name || ''),
-      employeeId: String((employment as any)?.employmentId || (employee as any)?.employeeId || ''),
-      companyName: String((employment as any)?.companyName || (employee as any)?.companyName || 'Adysun Ventures Pvt Ltd'),
-      position: String((employment as any)?.jobTitle || (employment as any)?.designation || ''),
-      phone: String((employee as any)?.phone || ''),
-      joinDate: String((employment as any)?.joiningDate || (employment as any)?.startDate || ''),
-      address: String((employee as any)?.currentAddress || (employee as any)?.permanentAddress || (employment as any)?.location || ''),
-      website: String((employment as any)?.website || (employee as any)?.website || 'www.adysunventures.com'),
-      companyLogo: String((employee as any)?.logo || (employee as any)?.companyLogo || '/adysun-logo.png'),
-    }),
-    [employee, employment]
-  );
-
-  const idCardPngRenderData: EmployeeIdCardData = useMemo(() => {
-    const isSafeImage = (value: string) => {
-      if (typeof value !== 'string') return false;
-      const v = value.trim();
-      return v.startsWith('data:image/') || v.startsWith('/');
-    };
-
-    return {
-      ...idCardData,
-      // Prevent html-to-image CORS/taint issues from external URLs
-      // while still rendering stable PNG previews.
-      companyLogo: isSafeImage(idCardData.companyLogo) ? idCardData.companyLogo : '/adysun-logo.png',
-    };
-  }, [idCardData]);
-
-  const downloadDataUrl = (dataUrl: string, filename: string) => {
-    if (!dataUrl) return;
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
-
-  useEffect(() => {
-    const makePreviewPngs = async () => {
-      if (!frontRenderRef.current || !backRenderRef.current) return;
-      try {
-        await settleLayout();
-        await waitForImages(frontRenderRef.current);
-        await waitForImages(backRenderRef.current);
-        const [frontCanvas, backCanvas] = await Promise.all([
-          toCanvas(frontRenderRef.current, {
-            cacheBust: true,
-            pixelRatio: 2.5,
-            backgroundColor: '#ffffff',
-            skipFonts: true,
-          }),
-          toCanvas(backRenderRef.current, {
-            cacheBust: true,
-            pixelRatio: 2.5,
-            backgroundColor: '#ffffff',
-            skipFonts: true,
-          }),
-        ]);
-        setFrontPng(frontCanvas.toDataURL('image/png'));
-        setBackPng(backCanvas.toDataURL('image/png'));
-      } catch (err) {
-        console.error('Failed generating ID card PNG preview:', err);
-        setFrontPng('');
-        setBackPng('');
-      }
-    };
-
-    makePreviewPngs();
-  }, [idCardPngRenderData]);
 
   // Handle error toasts (must not run during render)
   useEffect(() => {
@@ -666,28 +567,27 @@ export default function EmploymentViewPage() {
 
         <div className="px-6 pb-2">
           <div className="employment-view-pdf-capture space-y-0">
-          <div className="mb-8 grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
-            <div className="lg:col-span-3 space-y-8">
+          <div className="mb-8 space-y-8">
               <div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-                  <h2 className="text-lg font-semibold text-gray-900">
+                  <h2 className="text-lg font-semibold text-gray-800">
                     Where Were You Employed & Address
                   </h2>
                 </div>
 
-                <div className="overflow-x-auto rounded-sm border border-gray-800 bg-white">
-                  <table className="w-full min-w-[360px] border-collapse text-sm text-gray-900">
+                <div className="overflow-hidden rounded-md border border-gray-300 bg-white">
+                  <table className="w-full table-fixed border-collapse text-sm text-gray-800 tabular-nums [&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_tr:first-child>*]:border-t-0 [&_tbody_tr:last-child>*]:border-b-0 [&_tbody_tr:hover]:bg-gray-50">
                     <thead>
-                      <tr className="bg-gray-100">
+                      <tr className="bg-gray-50 text-gray-600">
                         <th
                           scope="col"
-                          className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[40%]"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[40%]"
                         >
                           Where Were You Employed
                         </th>
                         <th
                           scope="col"
-                          className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle"
                         >
                           Address
                         </th>
@@ -695,10 +595,10 @@ export default function EmploymentViewPage() {
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                        <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {whereEmployedRaw(employment as any) || '\u00a0'}
                         </td>
-                        <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                        <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {(() => {
                             const raw =
                               (employment as any).whereWereYouEmploid ||
@@ -749,44 +649,50 @@ export default function EmploymentViewPage() {
               {/* Employment Period / Department / Employee Id / Designation */}
               <div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-                  <h2 className="text-lg font-semibold text-gray-900">
+                  <h2 className="text-lg font-semibold text-gray-800">
                     Employment Details
                   </h2>
                 </div>
 
-                <div className="overflow-x-auto rounded-sm border border-gray-800 bg-white">
-                  <table className="w-full min-w-[640px] border-collapse text-sm text-gray-900">
+                <div className="overflow-hidden rounded-md border border-gray-300 bg-white">
+                  <table className="w-full table-fixed border-collapse text-sm text-gray-800 tabular-nums [&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_tr:first-child>*]:border-t-0 [&_tbody_tr:last-child>*]:border-b-0 [&_tbody_tr:hover]:bg-gray-50">
                     <thead>
-                      <tr className="bg-gray-100">
+                      <tr className="bg-gray-50 text-gray-600">
                         <th
                           scope="col"
-                          className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[25%]"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[20%]"
                         >
                           Period Of Employment
                         </th>
                         <th
                           scope="col"
-                          className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[20%]"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[15%]"
                         >
                           Department
                         </th>
                         <th
                           scope="col"
-                          className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[25%]"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[15%]"
                         >
                           Employee Id
                         </th>
                         <th
                           scope="col"
-                          className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[30%]"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[20%]"
                         >
                           Designation
+                        </th>
+                        <th
+                          scope="col"
+                          className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[30%]"
+                        >
+                          Public Link
                         </th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                        <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {(() => {
                             const joiningText = employment.joiningDate
                               ? formatDateToDayMonYear(employment.joiningDate)
@@ -807,101 +713,40 @@ export default function EmploymentViewPage() {
                             return `${joiningText} to ${resignText}`;
                           })()}
                         </td>
-                        <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                        <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {employment.department || '\u00a0'}
                         </td>
-                        <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                        <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {employment.employmentId || '\u00a0'}
                         </td>
-                        <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                        <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {employment.jobTitle ||
                             employment.designation ||
                             '\u00a0'}
+                        </td>
+                        <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
+                          {employment.employmentId ? (
+                            <a
+                              href={`${EMP_DETAILS_URL}/${encodeURIComponent(String(employment.employmentId).trim())}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-blue-600 hover:text-blue-700 underline"
+                            >
+                              {`${EMP_DETAILS_URL}/${String(employment.employmentId).trim()}`}
+                            </a>
+                          ) : '\u00a0'}
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-            </div>
-
-            {/* ID card space (front/back) */}
-            <div className="lg:col-span-1" data-pdf-ignore>
-              <div className="rounded-sm border border-gray-800 bg-white p-3 h-full min-h-[340px]">
-                <div className="mb-3 text-sm text-center">
-                  {employment?.employmentId ? (
-                    <a
-                      href={`http://hrms.adysunventures.com/emp_details/${encodeURIComponent(
-                        String(employment.employmentId).trim()
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-blue-600 hover:text-blue-700 underline break-all"
-                    >
-                      {`http://hrms.adysunventures.com/emp_details/${String(employment.employmentId).trim()}`}
-                    </a>
-                  ) : (
-                    <span className="text-gray-500">Employment ID not available</span>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-3 h-full">
-                  <div className="flex flex-col items-center">
-                    <div className="h-full min-h-[300px] w-full bg-gray-100 overflow-hidden">
-                      {frontPng ? (
-                        <img src={frontPng} alt="ID Card Front" className="w-full h-full object-contain" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">
-                          Front Preview
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="mt-2 text-xs text-blue-700 hover:underline disabled:text-gray-400 disabled:no-underline"
-                      disabled={!frontPng}
-                      onClick={() => downloadDataUrl(frontPng || '', `${employment?.employmentId || 'employee'}-id-front.png`)}
-                    >
-                      Front
-                    </button>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <div className="h-full min-h-[300px] w-full bg-gray-100 overflow-hidden">
-                      {backPng ? (
-                        <img src={backPng} alt="ID Card Back" className="w-full h-full object-contain" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">
-                          Back Preview
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="mt-2 text-xs text-blue-700 hover:underline disabled:text-gray-400 disabled:no-underline"
-                      disabled={!backPng}
-                      onClick={() => downloadDataUrl(backPng || '', `${employment?.employmentId || 'employee'}-id-back.png`)}
-                    >
-                      Back
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Off-screen rendered nodes used only for PNG generation */}
-          <div className="tw-default fixed -left-[99999px] top-0 pointer-events-none" aria-hidden>
-            <div ref={frontRenderRef}>
-              <IdCardFront data={idCardPngRenderData} />
-            </div>
-            <div ref={backRenderRef}>
-              <IdCardBack data={idCardPngRenderData} />
-            </div>
           </div>
 
           {/* Joining / Current Salary Summary */}
           <div className="mb-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-800">
                 Salary Summary
               </h2>
             </div>
@@ -964,64 +809,64 @@ export default function EmploymentViewPage() {
 
               return (
                 <div className="space-y-4">
-                  <div className="overflow-x-auto rounded-sm border border-gray-800 bg-white">
-                    <table className="w-full min-w-[1120px] table-fixed border-collapse text-sm text-gray-900">
+                  <div className="overflow-hidden rounded-md border border-gray-300 bg-white">
+                    <table className="w-full table-fixed border-collapse text-sm text-gray-800 tabular-nums [&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_tr:first-child>*]:border-t-0 [&_tbody_tr:last-child>*]:border-b-0 [&_tbody_tr:hover]:bg-gray-50">
                       <thead>
-                        <tr className="bg-gray-100">
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                        <tr className="bg-gray-50 text-gray-600">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Joining Date
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Designation
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Joining CTC
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Joining Variable
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Fixed
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Gross Salary
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Net Salary
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Is PF
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {employment.joiningDate
                               ? formatDateToDayMonYear(employment.joiningDate)
                               : employment.startDate
                                 ? formatDateToDayMonYear(employment.startDate)
                                 : '-'}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {joiningDesignation}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(joiningCtc)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(joiningVariablePay)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(joiningFixedPay)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(joiningGrossSalary)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(joiningNetSalary)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {joiningIsPf}
                           </td>
                         </tr>
@@ -1030,32 +875,32 @@ export default function EmploymentViewPage() {
                   </div>
 
                   {hasIncrementDetails && (
-                    <div className="overflow-x-auto rounded-sm border border-gray-800 bg-white">
-                      <table className="w-full min-w-[1280px] table-fixed border-collapse text-sm text-gray-900">
+                    <div className="overflow-hidden rounded-md border border-gray-300 bg-white">
+                      <table className="w-full table-fixed border-collapse text-sm text-gray-800 tabular-nums [&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_tr:first-child>*]:border-t-0 [&_tbody_tr:last-child>*]:border-b-0 [&_tbody_tr:hover]:bg-gray-50">
                         <thead>
-                          <tr className="bg-gray-100">
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <tr className="bg-gray-50 text-gray-600">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Increment Date
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Designation
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Increment CTC
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Increment Variable
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Increment Fixed
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Gross Salary
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Net Salary
                             </th>
-                            <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                            <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                               Is PF
                             </th>
                           </tr>
@@ -1063,21 +908,21 @@ export default function EmploymentViewPage() {
                         <tbody>
                           {incrementRows.map((inc: any, idx: number) => (
                             <tr key={inc.id || idx}>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {inc.incrementDate ? formatDateToDayMonYear(inc.incrementDate) : '-'}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {inc.newDesignation || inc.previousDesignation || currentDesignation}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {(Number(inc.incrementedCtc ?? 0) || Number(inc.newSalary ?? 0))
                                   ? formatCurrency(Number(inc.incrementedCtc ?? inc.newSalary))
                                   : '-'}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {inc.incrementVariablePay ? formatCurrency(Number(inc.incrementVariablePay)) : '-'}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {(() => {
                                   const ctc = Number(inc.incrementedCtc ?? 0) || 0;
                                   const variable = Number(inc.incrementVariablePay ?? 0) || 0;
@@ -1085,7 +930,7 @@ export default function EmploymentViewPage() {
                                   return fixed > 0 ? formatCurrency(fixed) : '-';
                                 })()}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {(() => {
                                   const ctc = Number(inc.incrementedCtc ?? 0) || 0;
                                   const variable = Number(inc.incrementVariablePay ?? 0) || 0;
@@ -1101,7 +946,7 @@ export default function EmploymentViewPage() {
                                   return gross > 0 ? formatCurrency(gross) : '-';
                                 })()}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {(() => {
                                   const ctc = Number(inc.incrementedCtc ?? 0) || 0;
                                   const variable = Number(inc.incrementVariablePay ?? 0) || 0;
@@ -1122,7 +967,7 @@ export default function EmploymentViewPage() {
                                   return net > 0 ? formatCurrency(net) : '-';
                                 })()}
                               </td>
-                              <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                              <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                                 {Boolean(inc.incrementPfIncluded) ? 'Yes' : 'No'}
                               </td>
                             </tr>
@@ -1132,62 +977,62 @@ export default function EmploymentViewPage() {
                     </div>
                   )}
 
-                  <div className="overflow-x-auto rounded-sm border border-gray-800 bg-white">
-                    <table className="w-full min-w-[1120px] table-fixed border-collapse text-sm text-gray-900">
+                  <div className="overflow-hidden rounded-md border border-gray-300 bg-white">
+                    <table className="w-full table-fixed border-collapse text-sm text-gray-800 tabular-nums [&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_tr:first-child>*]:border-t-0 [&_tbody_tr:last-child>*]:border-b-0 [&_tbody_tr:hover]:bg-gray-50">
                       <thead>
-                        <tr className="bg-gray-100">
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                        <tr className="bg-gray-50 text-gray-600">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Date
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Designation
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Current CTC
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Variable
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Fixed
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Gross Salary
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Net Salary
                           </th>
-                          <th scope="col" className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
+                          <th scope="col" className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12.5%]">
                             Is PF
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {employment.lastWorkingDate
                               ? formatDateToDayMonYear(employment.lastWorkingDate)
                               : 'Present'}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currentDesignation}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(currentCtc)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(currentVariablePay)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(currentFixedPay)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(currentGrossSalary)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currencyOrDash(currentNetSalary)}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-nowrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top [overflow-wrap:anywhere]">
                             {currentIsPf}
                           </td>
                         </tr>
@@ -1201,51 +1046,51 @@ export default function EmploymentViewPage() {
 
           <div className="mb-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">Professional Reference</h2>
+              <h2 className="text-lg font-semibold text-gray-800">Professional Reference</h2>
             </div>
-            <div className="overflow-x-auto rounded-sm border border-gray-800 bg-white">
-              <table className="w-full min-w-[1040px] border-collapse text-sm text-gray-900">
+            <div className="overflow-hidden rounded-md border border-gray-300 bg-white">
+              <table className="w-full table-fixed border-collapse text-sm text-gray-800 tabular-nums [&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_tr:first-child>*]:border-t-0 [&_tbody_tr:last-child>*]:border-b-0 [&_tbody_tr:hover]:bg-gray-50">
                 <thead>
-                  <tr className="bg-gray-100">
+                  <tr className="bg-gray-50 text-gray-600">
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle w-[18%]"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[14%]"
                     >
                       &nbsp;
                     </th>
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[14%]"
                     >
                       Name
                     </th>
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle whitespace-nowrap"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[9%]"
                     >
                       Employee ID
                     </th>
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[24%]"
                     >
                       Email
                     </th>
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[12%]"
                     >
                       Mobile no
                     </th>
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[17%]"
                     >
                       Designation
                     </th>
                     <th
                       scope="col"
-                      className="border border-gray-800 px-3 py-2.5 text-left font-semibold align-middle"
+                      className="border border-gray-200 px-3 py-2.5 text-left font-semibold align-middle w-[10%]"
                     >
                       Place
                     </th>
@@ -1276,26 +1121,26 @@ export default function EmploymentViewPage() {
                         <tr key={idx}>
                           <th
                             scope="row"
-                            className="border border-gray-800 px-3 py-3 text-left font-medium align-top bg-gray-50/80 whitespace-nowrap"
+                            className="border border-gray-200 px-3 py-3 text-left font-medium align-top bg-gray-50/80 [overflow-wrap:anywhere]"
                           >
                             {role}
                           </th>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                             {nd.name}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                             {refEmployeeId}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                             {em.email}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                             {em.mobile}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                             {nd.designation}
                           </td>
-                          <td className="border border-gray-800 px-3 py-3 align-top whitespace-pre-wrap">
+                          <td className="border border-gray-200 px-3 py-3 align-top whitespace-pre-wrap [overflow-wrap:anywhere]">
                             {refPlace}
                           </td>
                         </tr>

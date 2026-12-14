@@ -1,12 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from '@/lib/navigation';
-
-type PublicEmployeeDetails = {
-  name: string;
-  employmentId: string;
-  companyName: string;
-};
+import { fetchEmpDetails, type PublicEmployeeDetails } from '@/lib/empDetails';
 
 export default function PublicEmployeeDetailsPage() {
   const params = useParams<{ emp_id: string }>();
@@ -29,17 +24,10 @@ export default function PublicEmployeeDetailsPage() {
       setDetails(null);
 
       try {
-        // Server returns only name / employment id / company; the browser can't read employee records.
-        const res = await fetch(`/api/emp-details/${encodeURIComponent(empIdFromUrl)}`);
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          setError(json?.error || 'Employee details not found.');
-          return;
-        }
-        setDetails(json as PublicEmployeeDetails);
+        setDetails(await fetchEmpDetails(empIdFromUrl));
       } catch (e) {
         console.error('Failed to load public employee details:', e);
-        setError('Failed to load employee details.');
+        setError(e instanceof Error && e.message ? e.message : 'Failed to load employee details.');
       } finally {
         setIsLoading(false);
       }

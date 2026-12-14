@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from '@/lib/navigation';
 import { useAuth, withoutSecrets } from '@/context/AuthContext';
 import { FaRupeeSign } from 'react-icons/fa';
-import { FiBriefcase, FiEdit, FiEye, FiInfo, FiUser, FiUserMinus } from 'react-icons/fi';
+import { FiBriefcase, FiEdit, FiEye, FiInfo, FiPieChart, FiUser, FiUserMinus } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { getEmployeeSelf, getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
@@ -12,6 +12,8 @@ import { formatDateToDayMonYear } from '@/utils/documentUtils';
 import { useEmployeeSelfSalariesByEmployee } from '@/hooks/useSalaries';
 import Link from '@/lib/link';
 import SalaryHeatmap from '@/components/ui/SalaryHeatmap';
+import { Bar, MissingLinks, SECTION_TONE, missingHref, textTone, type Section } from '@/components/ui/CompletionMeter';
+import { EMPLOYMENT_FIELDS, PERSONAL_FIELDS, fieldCompletion, salaryCompletion, type Completion, type Missing } from '@/utils/completion';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const monthLabel = (m: number, y: number) =>
@@ -43,6 +45,54 @@ function Card({ title, icon, viewHref, editHref, editLabel = 'Edit', rows, empty
           </div>
         ))}
       </dl>
+    </section>
+  );
+}
+
+function CompletionCard({ items, loading }: { items: { section: Section; label: string; icon: ReactNode; c: Completion; link?: (m: Missing) => string; unit: string }[]; loading: boolean }) {
+  const overall = Math.round(items.reduce((s, i) => s + i.c.pct, 0) / items.length);
+  const todo = ({ label, unit, c }: (typeof items)[number]) => {
+    const n = c.missing.length;
+    if (unit === 'months') return `Add salary for ${n} month${n > 1 ? 's' : ''}`;
+    return n === 1 ? `Add your ${c.missing[0].label} (${label})` : `Fill ${n} ${label.toLowerCase()} details`;
+  };
+  // Weakest section first.
+  const blockers = items.filter((i) => i.c.missing.length).sort((a, b) => a.c.pct - b.c.pct);
+  return (
+    <section className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="font-semibold text-gray-800 inline-flex items-center gap-2"><span className="text-gray-500"><FiPieChart /></span>Completion</h2>
+        <span className={`text-lg font-bold ${textTone(overall)}`}>{loading ? '…' : `${overall}%`}</span>
+      </div>
+      <Bar pct={loading ? 0 : overall} label="Overall completion" />
+      {!loading && (blockers.length ? (
+        <ul className="mt-2 space-y-1 text-xs text-gray-700">
+          {blockers.map((b) => (
+            <li key={b.label} className="flex items-start gap-2">
+              <span className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${SECTION_TONE[b.section].bg}`} />
+              {/* Jumps to the first gap: earliest missing month / first empty field. */}
+              {b.link
+                ? <Link href={b.link(b.c.missing[0])} className="text-blue-600 hover:underline">{todo(b)}</Link>
+                : <span>{todo(b)}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-2 text-xs text-green-600">Everything is complete</p>)}
+      <ul className="mt-3 pt-3 border-t border-gray-100 space-y-2.5">
+        {items.map(({ section, label, icon, c, link, unit }) => {
+          const tone = SECTION_TONE[section];
+          return (
+            <li key={label} className="text-sm">
+              <div className="flex items-center justify-between mb-1">
+                <span className={`inline-flex items-center gap-1.5 font-medium ${tone.text}`}>{icon}{label}</span>
+                <span className="text-gray-500 text-xs">{c.done}/{c.total} {unit} · <b className={tone.text}>{c.pct}%</b></span>
+              </div>
+              <Bar pct={c.pct} label={`${label} completion`} tone={tone.bg} />
+              {!loading && <MissingLinks c={c} link={link} className="mt-0.5" />}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -136,6 +186,12 @@ export default function EmployeeDashboardPage() {
   ];
 
   const editable = !isEmployeeExited;
+  const linkTo = (section: Section) => (editable ? (m: Missing) => missingHref(section, m.key, jobId) : undefined);
+  const completion = [
+    { section: 'personal' as const, label: 'Personal', icon: <FiUser />, unit: 'fields', c: fieldCompletion(employee, PERSONAL_FIELDS), link: linkTo('personal') },
+    { section: 'employment' as const, label: 'Employment', icon: <FiBriefcase />, unit: 'fields', c: fieldCompletion(job, EMPLOYMENT_FIELDS), link: linkTo('employment') },
+    { section: 'salary' as const, label: 'Salary', icon: <FaRupeeSign />, unit: 'months', c: salaryCompletion(employments, salaryList), link: linkTo('salary') },
+  ];
   // Card buttons cover view/edit; these are the extra tasks.
   const actions = [
     editable && { href: '/salaries/add?from=employee', icon: <FaRupeeSign />, label: 'Add Salary', tone: 'text-green-600' },
@@ -164,7 +220,7 @@ export default function EmployeeDashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <Card title="Personal" icon={<FiUser />} viewHref="/employee/profile" editHref={editable ? '/employee/profile/edit' : undefined} rows={profileRows} empty={dash} />
         <Card
           title="Employment"
@@ -183,6 +239,7 @@ export default function EmployeeDashboardPage() {
           rows={salariesLoading ? [['Loading…', '']] : salaryRows}
           empty={dash}
         />
+        <CompletionCard items={completion} loading={loading || salariesLoading} />
       </div>
 
       {employee && (

@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import EmployeeSidebar from './EmployeeSidebar';
 import Header from './Header';
 import SimpleBreadcrumb from '../ui/SimpleBreadcrumb';
+import CompletionMeter from '../ui/CompletionMeter';
 import AuthGuard from '../auth/AuthGuard';
 import { useAuth } from '@/context/AuthContext';
 
@@ -37,8 +38,11 @@ const DashboardLayout = ({
         <Header />
         <main className="pt-16 lg:pl-[var(--sidebar-w)] min-h-screen">
           <div className="p-3 md:p-4">
-            {showBreadcrumb && breadcrumbItems.length > 0 && (
-              <SimpleBreadcrumb items={breadcrumbItems} className="mb-3" />
+            {showBreadcrumb && (
+              <div className="flex items-center justify-between gap-3 mb-3 empty:hidden">
+                {breadcrumbItems.length > 0 && <SimpleBreadcrumb items={breadcrumbItems} />}
+                <CompletionMeter />
+              </div>
             )}
             {children}
           </div>

@@ -102,8 +102,9 @@ export default function AddSalaryPage() {
     mode: 'onChange', // Enable real-time validation and updates
     defaultValues: {
       day: new Date().getDate(),
-      month: new Date().getMonth() + 1,
-      year: new Date().getFullYear(),
+      // Completion meter links a missing month here as ?year=&month=.
+      month: Number(searchParams?.get('month')) || new Date().getMonth() + 1,
+      year: Number(searchParams?.get('year')) || new Date().getFullYear(),
       employeeId: employeeId || '',
       ctc: 0,
       fixedPay: 0,
@@ -629,6 +630,7 @@ export default function AddSalaryPage() {
                 rules={{ required: 'Month is required' }}
                 render={({ field }) => (
                   <select
+                    name={field.name}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     value={field.value ?? ''}
                     onChange={(e) => {

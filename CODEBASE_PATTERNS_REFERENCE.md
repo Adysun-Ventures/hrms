@@ -314,6 +314,9 @@ Use the same icon for a concept everywhere (sidebar, header menu, buttons, card 
 | Documents | `FiFileText` |
 | Resignation | `FiUserMinus` (`FiLogOut` is only for Logout) |
 | Company info | `FiInfo` |
+| Completion / progress | `FiPieChart` |
+
+Section colours (buttons, completion bars, labels): Personal `teal-600`, Employment `blue-600` (primary), Salary `purple-600`.
 | Login logs | `FiLogIn` (education: `FiBook`) |
 | Add / Edit / View / Delete | `FiPlus` / `FiEdit` / `FiEye` / `FiTrash2` |
 | Refresh / Download / Clear section | `FiRefreshCw` / `FiDownload` / `FaBroom` (`fa6`) |

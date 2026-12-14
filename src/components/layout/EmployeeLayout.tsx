@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import EmployeeSidebar from './EmployeeSidebar';
 import Header from './Header';
 import SimpleBreadcrumb from '../ui/SimpleBreadcrumb';
+import CompletionMeter from '../ui/CompletionMeter';
 import EmployeeFooter from './EmployeeFooter';
 
 interface BreadcrumbItem {
@@ -28,8 +29,11 @@ const EmployeeLayout = ({
       <div className="pt-16 lg:pl-[var(--sidebar-w)] flex-1 flex flex-col min-h-0">
         <main className="flex-1">
           <div className="p-3 md:p-4">
-            {showBreadcrumb && breadcrumbItems.length > 0 && (
-              <SimpleBreadcrumb items={breadcrumbItems} className="mb-3" />
+            {showBreadcrumb && (
+              <div className="flex items-center justify-between gap-3 mb-3 empty:hidden">
+                {breadcrumbItems.length > 0 && <SimpleBreadcrumb items={breadcrumbItems} />}
+                <CompletionMeter />
+              </div>
             )}
             {children}
           </div>

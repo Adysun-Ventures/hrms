@@ -7,6 +7,11 @@ import QueryProvider from '@/components/providers/QueryProvider';
 import SessionGate from '@/components/auth/SessionGate';
 import RouteError from '@/app/error';
 import { dirOf, toRoutePath } from '@/lib/routes';
+import { fetchEmpDetails } from '@/lib/empDetails';
+
+// Public QR page: fire its API call now, in parallel with the page chunk download.
+const qr = location.pathname.match(/^\/emp_details\/([^/]+)\/?$/);
+if (qr) fetchEmpDetails(decodeURIComponent(qr[1]).trim()).catch(() => {});
 
 // File-based routes, same folders as before: src/app/employees/[id]/page.tsx -> /employees/:id.
 // Each page is its own lazily loaded chunk.
@@ -33,7 +38,18 @@ const routes = Object.entries(pages).map(([file, load]) => {
   };
 });
 
+// Shown while the first page's code chunk downloads (instead of a blank screen).
+const spinner = (
+  <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+  </div>
+);
+
+// Public pages skip the auth providers so they don't wait for session restore.
+const isPublic = (r: { path: string }) => r.path.startsWith('/emp_details');
+
 const router = createBrowserRouter([
+  ...routes.filter(isPublic).map((r) => ({ ...r, errorElement: <RouteError />, hydrateFallbackElement: spinner })),
   {
     element: (
       <QueryProvider>
@@ -43,13 +59,8 @@ const router = createBrowserRouter([
       </QueryProvider>
     ),
     errorElement: <RouteError />,
-    // Shown while the first page's code chunk downloads (instead of a blank screen).
-    hydrateFallbackElement: (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-      </div>
-    ),
-    children: [{ element: <SessionGate />, children: [...routes, { path: '*', element: <Navigate to="/" replace /> }] }],
+    hydrateFallbackElement: spinner,
+    children: [{ element: <SessionGate />, children: [...routes.filter((r) => !isPublic(r)), { path: '*', element: <Navigate to="/" replace /> }] }],
   },
 ]);
 

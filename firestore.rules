@@ -32,6 +32,8 @@ service cloud.firestore {
     match /employments/{id} {
       allow read, write: if isAdmin();
       allow read: if ownsDoc();
+      allow create: if isEmployee() && request.resource.data.employeeId == me()
+        && request.resource.data.get('employeeStatus', null) == null;
       allow update: if ownsDoc() && keepsOwner()
         && request.resource.data.get('employeeStatus', null) == resource.data.get('employeeStatus', null);
     }

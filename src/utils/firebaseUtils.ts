@@ -617,69 +617,11 @@ export const getEmployments = async () => {
 
 // Check if employment ID is unique (excluding current employment for updates)
 export const checkEmploymentIdUnique = async (employmentId: string, excludeId?: string) => {
-  try {
-
-    // Check for custom admin session OR employee session
-    const sessionId = localStorage.getItem('adminSessionId');
-    const adminData = localStorage.getItem('adminData');
-    const employeeSessionId = localStorage.getItem('employeeSessionId');
-    const employeeDataStorage = localStorage.getItem('employeeData');
-
-    const hasAdminSession = !!sessionId && !!adminData;
-    const hasEmployeeSession = !!employeeSessionId && !!employeeDataStorage;
-
-    if (!hasAdminSession && !hasEmployeeSession) {
-      throw new Error('No valid session found. Please log in first.');
-    }
-
-    // Query for employments with the same employmentId
-    const q = query(collection(db, 'employments'), where('employmentId', '==', employmentId));
-    const querySnapshot = await getDocs(q);
-
-    let isUnique = true;
-    let existingEmployment = null;
-
-    querySnapshot.forEach((doc) => {
-      // If excludeId is provided, skip the current employment being edited
-      if (excludeId && doc.id === excludeId) {
-        return;
-      }
-
-      // Allow historical employments to share the same employmentId.
-      // Treat it as conflict only when the other record is still active.
-      const docData = doc.data() as any;
-      const isEnded =
-        !!docData?.endDate ||
-        docData?.isResignation === true ||
-        docData?.is_resigned === true ||
-        docData?.employmentStatus === 'resigned' ||
-        !!docData?.resignedDate ||
-        !!docData?.lastWorkingDay ||
-        !!docData?.lastWorkingDate;
-
-      if (!isEnded) {
-        isUnique = false;
-        // Return only minimal fields to avoid leaking full data to employee clients
-        existingEmployment = {
-          id: doc.id,
-          employeeId: docData?.employeeId,
-          // Help debug why this record is treated as "active"
-          endDate: docData?.endDate ?? null,
-          isResignation: docData?.isResignation ?? null,
-          is_resigned: docData?.is_resigned ?? null,
-          employmentStatus: docData?.employmentStatus ?? null,
-        } as any;
-      }
-    });
-
-    if (!isUnique) {
-    }
-
-    return { isUnique, existingEmployment };
-  } catch (error) {
-    console.error('Error checking employment ID uniqueness:', error);
-    throw error;
-  }
+  // Server-side: employees can't query other employees' employments.
+  return apiPost('/api/lookup', { kind: 'employmentId', value: employmentId, excludeId }) as Promise<{
+    isUnique: boolean;
+    existingEmployment: Record<string, unknown> | null;
+  }>;
 };
 
 export const getEmployment = async (id: string) => {

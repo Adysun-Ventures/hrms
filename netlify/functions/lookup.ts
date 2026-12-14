@@ -8,6 +8,7 @@ const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpp
  *  - pan   (signed in): { exists }  (PAN already used by an employee or an old enquiry)
  *  - phone (signed in): { user: { id, userType } | null }
  *  - name  (signed in): { name }
+ *  - employmentId (signed in): { isUnique, existingEmployment }  (only active records conflict)
  */
 export default async function handler(req: Request) {
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
@@ -44,6 +45,32 @@ export default async function handler(req: Request) {
     const snap = await db.collection(col).doc(value).get();
     const name = String(snap.data()?.name || '');
     return Response.json({ name: col === 'employees' ? titleCase(name) : name });
+  }
+
+  if (kind === 'employmentId') {
+    if (!value) return Response.json({ isUnique: true, existingEmployment: null });
+    const excludeId = String(body?.excludeId || '');
+    const snap = await db.collection('employments').where('employmentId', '==', value).get();
+    // Historical employments may share an ID; only an active one conflicts.
+    const active = snap.docs.find((d) => {
+      if (d.id === excludeId) return false;
+      const x = d.data();
+      return !(x.endDate || x.isResignation === true || x.is_resigned === true || x.employmentStatus === 'resigned'
+        || x.resignedDate || x.lastWorkingDay || x.lastWorkingDate);
+    });
+    if (!active) return Response.json({ isUnique: true, existingEmployment: null });
+    const x = active.data();
+    return Response.json({
+      isUnique: false,
+      existingEmployment: {
+        id: active.id,
+        employeeId: x.employeeId,
+        endDate: x.endDate ?? null,
+        isResignation: x.isResignation ?? null,
+        is_resigned: x.is_resigned ?? null,
+        employmentStatus: x.employmentStatus ?? null,
+      },
+    });
   }
 
   return Response.json({ error: 'Unknown lookup' }, { status: 400 });

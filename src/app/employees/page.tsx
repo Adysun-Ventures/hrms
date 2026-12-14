@@ -183,7 +183,7 @@ const CompletionCell = ({ employee }: { employee: any }) => {
         >
           <span className={`w-6 font-semibold ${SECTION_TONE[key].text}`}>{short}</span>
           <Bar pct={c.pct} label={`${names[key]} completion`} tone={SECTION_TONE[key].bg} className="flex-1" />
-          <span className="w-7 text-right text-gray-600">{c.total ? `${c.pct}%` : '-'}</span>
+          <span className={`w-7 text-right ${!c.total || c.pct === 100 ? 'text-gray-600' : c.pct >= 50 ? 'text-orange-600' : 'text-red-600'}`}>{c.total ? `${c.pct}%` : '-'}</span>
         </div>
       ))}
     </div>

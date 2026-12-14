@@ -608,6 +608,12 @@ export default function EmploymentViewPage() {
               variant: 'orange' as const,
               href: `/employments/${id}/edit`
             },
+            ...(isEmployeeUser ? [{
+              label: employment?.isResignation ? 'Edit Resignation' : 'Mark Resignation',
+              icon: <FiUserMinus />,
+              variant: 'danger' as const,
+              href: `/employments/${id}/edit#resignation`
+            }] : []),
             {
               label: 'Download PDF',
               icon: <FiDownload />,

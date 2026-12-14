@@ -1,5 +1,5 @@
 import { adminAuth, adminDb } from '../lib/firebaseAdmin';
-import { verifyPassword } from '../lib/password';
+import { encryptPassword, verifyPassword } from '../lib/password';
 
 const INVALID = 'Invalid mobile number or password.';
 
@@ -44,6 +44,11 @@ export default async function handler(req: Request) {
     // Passwords live only as scrypt hashes in credentials/{uid} (all users migrated 2026-11-11).
     if (!cred.exists || !(await verifyPassword(password, cred.data()?.hash))) {
       return Response.json({ error: INVALID }, { status: 401 });
+    }
+    // Backfill the admin-viewable copy for passwords set before it was kept.
+    if (!cred.get('enc')) {
+      const enc = encryptPassword(password);
+      if (enc) await cred.ref.update({ enc });
     }
 
     if (role === 'employee') {

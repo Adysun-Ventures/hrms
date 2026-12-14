@@ -1,14 +1,14 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
-import { useSearchParams } from '@/lib/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { addEmployee } from '@/utils/firebaseUtils';
 import { getAdminDataForAudit, checkUserByPhone, validatePANFormat, checkPANExistsAnywhere } from '@/utils/firebaseUtils';
 import { Employee } from '@/types';
 import { FaBroom } from 'react-icons/fa6';
-import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiX } from 'react-icons/fi';
+import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiCopy, FiX, FiZap } from 'react-icons/fi';
+import { parseQuickFill, QUICK_FILL_TEMPLATE } from '@/utils/quickFill';
 import Link from '@/lib/link';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
@@ -19,17 +19,6 @@ import { db } from '@/firebase/config';
 
 
 type EmployeeFormData = Omit<Employee, 'id'>;
-type ParsedEmployeeData = {
-  fullName?: string;
-  dateOfBirth?: string;
-  homeTown?: string;
-  mobile?: string;
-  email?: string;
-  currentAddress?: string;
-  permanentAddress?: string;
-  aadharNumber?: string;
-  panCard?: string;
-};
 
 function uuid() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
@@ -50,9 +39,6 @@ function uuid() {
 export default function AddEmployeePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [autoFillInput, setAutoFillInput] = useState('');
-  const [, setIsAutoFilling] = useState(false);
-  const [, setAutoFillError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [educationEntries, setEducationEntries] = useState<Array<{
     id: string;
@@ -62,7 +48,6 @@ export default function AddEmployeePage() {
   ]);
 
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const { register, handleSubmit, formState: { errors }, watch, setValue, control, setError: setFieldError } = useForm<EmployeeFormData>({
     defaultValues: {
@@ -80,6 +65,22 @@ export default function AddEmployeePage() {
     return `${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8, 12)}`;
   };
   const [sameAsCurrentAddress, setSameAsCurrentAddress] = useState(false);
+  const [quickText, setQuickText] = useState<string | null>(null);
+
+  const applyQuickFill = () => {
+    const fields = parseQuickFill(quickText || '');
+    const keys = Object.keys(fields) as (keyof typeof fields)[];
+    if (!keys.length) {
+      toast.error('No fields recognised');
+      return;
+    }
+    for (const k of keys) {
+      const v = k === 'aadharCard' ? formatAadharCard(fields[k]!) : fields[k]!;
+      setValue(k, v as any, { shouldDirty: true, shouldValidate: true });
+    }
+    toast.success(`Filled ${keys.length} field${keys.length > 1 ? 's' : ''}`);
+    setQuickText(null);
+  };
   const currentAddressValue = watch('currentAddress');
   const phoneValue = watch('phone');
 
@@ -194,172 +195,7 @@ export default function AddEmployeePage() {
     setValue('postGraduationData' as any, {} as any);
   };
 
-  const normalizeParsedDate = (value?: string) => {
-    const raw = String(value || '').trim();
-    if (!raw) return '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-
-    const isValidDateParts = (y: number, m: number, d: number) => {
-      if (y < 1900 || y > 2100) return false;
-      if (m < 1 || m > 12) return false;
-      if (d < 1 || d > 31) return false;
-      const dt = new Date(y, m - 1, d);
-      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
-    };
-
-    const toIso = (y: number, m: number, d: number) =>
-      `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
-    // Accept DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY
-    let match = raw.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
-    if (match) {
-      const d = Number(match[1]);
-      const m = Number(match[2]);
-      const y = Number(match[3]);
-      return isValidDateParts(y, m, d) ? toIso(y, m, d) : '';
-    }
-
-    // Accept YYYY/MM/DD or YYYY-MM-DD or YYYY.MM.DD
-    match = raw.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
-    if (match) {
-      const y = Number(match[1]);
-      const m = Number(match[2]);
-      const d = Number(match[3]);
-      return isValidDateParts(y, m, d) ? toIso(y, m, d) : '';
-    }
-
-    // Fallback for textual dates like "15 Aug 1998"
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) return '';
-    return toIso(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
-  };
-
-  const applyParsedEmployeeData = (parsed: ParsedEmployeeData) => {
-    const issues: string[] = [];
-    const cleanMobile = String(parsed.mobile || '').replace(/\D/g, '');
-    const cleanAadhar = String(parsed.aadharNumber || '').replace(/\D/g, '');
-    const cleanPan = String(parsed.panCard || '').trim().toUpperCase();
-
-    if (parsed.fullName) {
-      setValue('name', toTitleCase(String(parsed.fullName).trim()), { shouldValidate: true });
-    }
-    if (parsed.dateOfBirth) {
-      const normalizedDob = normalizeParsedDate(parsed.dateOfBirth);
-      if (normalizedDob) {
-        setValue('dateOfBirth', normalizedDob as any, { shouldValidate: true });
-      } else {
-        issues.push('Date of Birth is invalid');
-      }
-    }
-    if (parsed.homeTown) {
-      setValue('homeTown', String(parsed.homeTown).trim(), { shouldValidate: true });
-    }
-    if (cleanMobile) {
-      if (cleanMobile.length === 10) {
-        setValue('phone', cleanMobile as any, { shouldValidate: true });
-        setValue('password', getAutoPasswordFromMobile(cleanMobile) as any, { shouldValidate: true });
-      } else {
-        issues.push('Mobile must be 10 digits');
-      }
-    }
-    if (parsed.email) {
-      setValue('email', String(parsed.email).trim(), { shouldValidate: true });
-    }
-    if (parsed.currentAddress) {
-      setValue('currentAddress', String(parsed.currentAddress).trim(), { shouldValidate: true });
-    }
-    if (parsed.permanentAddress) {
-      setValue('permanentAddress', String(parsed.permanentAddress).trim(), { shouldValidate: true });
-    }
-    if (cleanAadhar) {
-      if (cleanAadhar.length === 12) {
-        setValue('aadharCard', formatAadharCard(cleanAadhar) as any, { shouldValidate: true });
-      } else {
-        issues.push('Aadhar must be 12 digits');
-      }
-    }
-    if (cleanPan) {
-      if (/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(cleanPan)) {
-        setValue('panCard', cleanPan as any, { shouldValidate: true });
-      } else {
-        issues.push('PAN format is invalid');
-      }
-    }
-
-    if (issues.length > 0) {
-      const msg = issues.join(' | ');
-      setAutoFillError(msg);
-      toast.error(msg);
-    } else {
-      setAutoFillError(null);
-      toast.success('Form auto-filled successfully');
-    }
-  };
-
-  const handleAutoFillFromText = async (textOverride?: string) => {
-    const text = String(textOverride ?? autoFillInput).trim();
-    if (!text) {
-      setAutoFillError('Please paste employee details first.');
-      return;
-    }
-
-    setIsAutoFilling(true);
-    setAutoFillError(null);
-
-    try {
-      const csvParts = text.split(',').map((part) => part.trim());
-      let parsed: ParsedEmployeeData;
-
-      if (csvParts.length === 8 || csvParts.length === 9) {
-        parsed = {
-          fullName: csvParts[0],
-          dateOfBirth: csvParts[1],
-          homeTown: csvParts[2],
-          mobile: csvParts[3],
-          email: csvParts[4],
-          currentAddress: csvParts[5],
-          permanentAddress: csvParts[6],
-          aadharNumber: csvParts[7],
-          panCard: csvParts[8] || '',
-        };
-      } else {
-        const response = await fetch('/api/parse-employee', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text }),
-        });
-        const payload = await response.json();
-        if (!response.ok) {
-          throw new Error(payload?.error || 'Failed to parse employee details');
-        }
-        parsed = payload as ParsedEmployeeData;
-      }
-
-      applyParsedEmployeeData(parsed);
-      await handleSubmit((formData) => onSubmit(formData, true))();
-    } catch (err: any) {
-      const message = err?.message || 'Parsing failed. Please try again.';
-      setAutoFillError(message);
-      toast.error(message);
-    } finally {
-      setIsAutoFilling(false);
-    }
-  };
-
-  useEffect(() => {
-    const aiText = searchParams?.get('aiText');
-    if (!aiText) return;
-    const decoded = decodeURIComponent(aiText);
-    if (!decoded.trim()) return;
-    setAutoFillInput(decoded);
-    // Run after state update so the UI also shows the text.
-    setTimeout(() => {
-      handleAutoFillFromText(decoded);
-    }, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
-  const onSubmit = async (data: EmployeeFormData, redirectToCreatedEmployeeView = false) => {
+  const onSubmit = async (data: EmployeeFormData) => {
     try {
       setIsSubmitting(true);
       setError(null);
@@ -509,13 +345,9 @@ export default function AddEmployeePage() {
       delete employeeDataWithAudit.twelthStandard;
       delete employeeDataWithAudit.diploma;
 
-      const createdEmployee = await addEmployee(employeeDataWithAudit);
+      await addEmployee(employeeDataWithAudit);
       toast.success('Employee added successfully!', { id: 'add-employee' });
-      if (redirectToCreatedEmployeeView) {
-        router.push(`/employees/${createdEmployee.id}`);
-      } else {
-        router.push('/employees');
-      }
+      router.push('/employees');
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to add employee';
       setError(errorMessage);
@@ -568,16 +400,88 @@ export default function AddEmployeePage() {
           }}
           actionButtons={[
             {
+              label: 'Quick',
+              icon: <FiZap />,
+              variant: 'primary',
+              pill: true,
+              onClick: () => setQuickText('')
+            },
+            {
               label: isSubmitting ? 'Saving...' : 'Save',
               icon: <FiCheckCircle />,
               variant: 'success',
               pill: true,
-              onClick: handleSubmit((data) => onSubmit(data, false)),
+              onClick: handleSubmit((data) => onSubmit(data)),
               disabled: isSubmitting
             }
           ]}
         />
 
+
+        {quickText !== null && (
+          <div
+            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+            onClick={() => setQuickText(null)}
+            role="presentation"
+          >
+            <div
+              className="bg-white rounded-lg p-6 max-w-md w-full mx-4 relative"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <button
+                type="button"
+                onClick={() => setQuickText(null)}
+                aria-label="Close quick fill popup"
+                className="absolute top-4 right-4 h-8 w-8 rounded-full border border-gray-300 text-gray-500 hover:text-gray-700 hover:bg-gray-100 inline-flex items-center justify-center"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Fill</h3>
+              <textarea
+                autoFocus
+                rows={QUICK_FILL_TEMPLATE.split('\n').length}
+                value={quickText}
+                onChange={(e) => {
+                  e.target.style.height = 'auto';
+                  e.target.style.height = `${e.target.scrollHeight}px`;
+                  setQuickText(e.target.value);
+                }}
+                placeholder={QUICK_FILL_TEMPLATE}
+                className="w-full p-2 border rounded-md text-sm text-black resize-none overflow-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setQuickText(null)}
+                  className="px-4 py-2 rounded-full border border-gray-300 text-gray-700 bg-transparent hover:bg-gray-50 inline-flex items-center gap-2"
+                >
+                  <FiX className="w-4 h-4" />
+                  Cancel
+                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard.writeText(QUICK_FILL_TEMPLATE).then(() => toast.success('Format copied'), () => toast.error('Copy failed'))}
+                    className="px-4 py-2 rounded-full border border-blue-600 text-blue-700 bg-transparent hover:bg-blue-50 inline-flex items-center gap-2"
+                  >
+                    <FiCopy className="w-4 h-4" />
+                    Copy Format
+                  </button>
+                  <button
+                    type="button"
+                    onClick={applyQuickFill}
+                    className="px-4 py-2 rounded-full bg-green-600 text-white hover:bg-green-700 inline-flex items-center gap-2"
+                  >
+                    <FiCheckCircle className="w-4 h-4" />
+                    Fill
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="mb-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
@@ -585,7 +489,7 @@ export default function AddEmployeePage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit((data) => onSubmit(data, false))}>
+        <form onSubmit={handleSubmit((data) => onSubmit(data))}>
 
           {/* Personal Details Section */}
           <div className="bg-white p-4 mb-4 rounded-lg">
@@ -941,13 +845,14 @@ export default function AddEmployeePage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    PAN Card
+                    <span className="text-red-500 mr-1">*</span> PAN Card
                   </label>
                   <input
                     type="text"
                     placeholder="Enter PAN number (e.g., ABCDE1234F)"
                     {...register('panCard', {
                       setValueAs: (value) => String(value || '').trim().toUpperCase(),
+                      required: 'PAN number is required',
                       pattern: {
                         value: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
                         message: 'Please enter a valid PAN number (e.g., ABCDE1234F)'

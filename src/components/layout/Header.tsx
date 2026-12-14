@@ -1,7 +1,9 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { FaRupeeSign } from 'react-icons/fa';
-import { FiBriefcase, FiChevronDown, FiLogOut, FiUser } from 'react-icons/fi';
+import { FiBriefcase, FiChevronDown, FiLogOut, FiUser, FiUserMinus } from 'react-icons/fi';
+import Link from '@/lib/link';
+import { getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from '@/lib/navigation';
 import { toTitleCase } from '@/utils/stringUtils';
@@ -103,10 +105,19 @@ const Header = () => {
   };
 
   const employee = localEmployeeData || currentEmployee;
-  const userName = toTitleCase((currentAdmin || employee)?.name || '') || (currentAdmin ? 'Admin User' : 'User');
+  const [myJob, setMyJob] = useState<any>(null);
+  useEffect(() => {
+    if (!currentEmployee?.id || currentAdmin) return;
+    // Self-scoped read (shared query cache with the dashboard); admin-only helpers throw for employees.
+    getEmployeeSelfEmployment(currentEmployee.id)
+      .then((rows: any[]) => setMyJob(rows.find((e) => !e.endDate) || rows[0] || null))
+      .catch(() => setMyJob(null));
+  }, [currentEmployee?.id, currentAdmin]);
+  // Same precedence as the dashboard's "Employee ID": employment ID (e.g. ADV407) before the profile's.
   const subtitle = currentAdmin
     ? 'Admin'
-    : (employee as any)?.employeeId || (currentEmployee ? readStoredEmployeeId() : null) || 'Employee';
+    : myJob?.employmentId || (employee as any)?.employeeId || (currentEmployee ? readStoredEmployeeId() : null) || 'Employee';
+  const userName = toTitleCase((currentAdmin || employee)?.name || '') || (currentAdmin ? 'Admin User' : 'User');
 
   const menuItem = 'flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100';
 
@@ -125,6 +136,15 @@ const Header = () => {
               ? `Exited${employeeLastWorkingDate ? ` · LWD ${formatDateToDayMonYear(employeeLastWorkingDate)}` : ''}`
               : 'Working'}
           </span>
+        )}
+        {currentEmployee && !currentAdmin && !isEmployeeExited && myJob?.id && (
+          <Link
+            href={`/employments/${myJob.id}/edit#resignation`}
+            className="hidden sm:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full border border-red-600 bg-white text-xs font-semibold text-red-600 hover:bg-red-50"
+          >
+            <FiUserMinus className="w-3.5 h-3.5" />
+            {myJob.isResignation ? 'Edit Resignation' : 'Mark Resignation'}
+          </Link>
         )}
 
         {/* Centered brand */}

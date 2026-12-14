@@ -164,8 +164,8 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     purple: 'border-purple-600 text-purple-600 hover:bg-purple-50',
     info: 'border-blue-500 text-blue-500 hover:bg-blue-50',
   };
-  // Commit actions (Save / Update / Generate) are the one filled green button on a screen.
-  const isCommit = (label = '') => /^(sav|updat|generat)/i.test(label.trim());
+  // Commit and create actions (Save / Update / Generate / Create / Add) are filled green.
+  const isCommit = (label = '') => /^(sav|updat|generat|creat|add)/i.test(label.trim());
   const getButtonClasses = (variant: string = 'primary', label?: string) =>
     `px-2 sm:px-4 py-2 rounded-full border flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto ${
       isCommit(label) ? 'border-green-600 bg-green-600 text-white hover:bg-green-700' : `bg-white ${hollowTone[variant] || hollowTone.primary}`

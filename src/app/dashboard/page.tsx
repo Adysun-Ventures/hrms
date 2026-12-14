@@ -140,8 +140,8 @@ export default function DashboardPage() {
         </div>
         <div className="md:col-span-2 flex flex-wrap md:justify-end gap-2">
           {quickActions.map((a) => (
-            <Link key={a.href} href={a.href} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-full text-gray-700 hover:bg-gray-50">
-              <span className="text-blue-600">{a.icon}</span>{a.label}
+            <Link key={a.href} href={a.href} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border ${a.label.startsWith('Add') ? 'border-green-600 bg-green-600 text-white hover:bg-green-700' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
+              <span className={a.label.startsWith('Add') ? '' : 'text-blue-600'}>{a.icon}</span>{a.label}
             </Link>
           ))}
         </div>

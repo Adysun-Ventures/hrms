@@ -6,7 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { FaBroom } from 'react-icons/fa6';
 import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiRefreshCw, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import { getEmployee, updateEmployee, checkUserByPhone, validatePANFormat, checkPANExistsAnywhere } from '@/utils/firebaseUtils';
+import { getEmployee, getUserPassword, updateEmployee, checkUserByPhone, validatePANFormat, checkPANExistsAnywhere } from '@/utils/firebaseUtils';
 import { Employee } from '@/types';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
@@ -20,6 +20,7 @@ export default function EditEmployeePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState<string | null>(null);
   const [educationEntries, setEducationEntries] = useState<Array<{
     id: string;
     type: '12th' | 'diploma';
@@ -152,7 +153,11 @@ export default function EditEmployeePage() {
     const fetchEmployee = async () => {
       try {
         setLoading(true);
-        const employeeData = await getEmployee(id);
+        const [employeeData, storedPassword] = await Promise.all([
+          getEmployee(id),
+          getUserPassword(id).catch(() => null),
+        ]);
+        setCurrentPassword(storedPassword);
         // Initialize education entries from employee data
         if (employeeData.secondaryEducation && employeeData.secondaryEducation.length > 0) {
           setEducationEntries(
@@ -166,6 +171,7 @@ export default function EditEmployeePage() {
           reset({
             ...employeeData,
             secondaryEducation: employeeData.secondaryEducation,
+            password: storedPassword || '',
           });
         } else {
           // Default to one entry if none exists
@@ -174,7 +180,7 @@ export default function EditEmployeePage() {
           // Reset form with all employee data except id and audit fields
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { id: _id, createdAt: _createdAt, createdBy: _createdBy, updatedAt: _updatedAt, updatedBy: _updatedBy, ...rest } = employeeData;
-          reset(rest);
+          reset({ ...rest, password: storedPassword || '' });
         }
       } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : 'Failed to fetch employee data';
@@ -261,6 +267,8 @@ export default function EditEmployeePage() {
       // Normalize PAN to uppercase and include new education structure
       const updatedData = {
         ...data,
+        // Only re-save the password when the admin changed it.
+        password: data.password && data.password !== currentPassword ? data.password : undefined,
         name: toTitleCase(data.name),
         aadharCard: data.aadharCard ? data.aadharCard.replace(/\s+/g, '') : undefined,
         secondaryEducation,
@@ -400,12 +408,12 @@ export default function EditEmployeePage() {
                 {/* Status dropdown removed (backend logic unchanged) */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    New Password
+                    Password
                   </label>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Leave blank to keep current"
+                      placeholder={currentPassword ? '' : 'Not viewable yet. Type a new one to set it'}
                       autoComplete="new-password"
                       {...register('password', {
                         minLength: {
@@ -426,7 +434,7 @@ export default function EditEmployeePage() {
                   {errors.password ? (
                     <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
                   ) : (
-                    <p className="mt-1 text-xs text-gray-500">Only admins can reset it. Share the new password with the employee.</p>
+                    <p className="mt-1 text-xs text-gray-500">Only admins can view or change it.</p>
                   )}
                 </div>
 
@@ -578,16 +586,16 @@ export default function EditEmployeePage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    <span className="text-red-500 mr-1">*</span> Current Address
+                    Current Address
                   </label>
-                  <input type="text" placeholder="Enter current address" {...register('currentAddress', { required: 'Current address is required' })} className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black" />
+                  <input type="text" placeholder="Enter current address" {...register('currentAddress')} className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black" />
                   {errors.currentAddress && (<p className="mt-1 text-sm text-red-600">{errors.currentAddress.message}</p>)}
                 </div>
 
                 <div className="md:col-span-2">
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-sm font-medium text-gray-700">
-                      <span className="text-red-500 mr-1">*</span> Permanent Address
+                      Permanent Address
                     </label>
                     <label htmlFor="sameAsCurrentAddress" className="flex items-center text-sm text-gray-600 space-x-2">
                       <input
@@ -609,7 +617,7 @@ export default function EditEmployeePage() {
                   <input
                     type="text"
                     placeholder="Enter permanent address"
-                    {...register('permanentAddress', { required: 'Permanent address is required' })}
+                    {...register('permanentAddress')}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black disabled:bg-gray-100 disabled:text-gray-500"
                     readOnly={sameAsCurrentAddress}
                     disabled={sameAsCurrentAddress}
@@ -634,7 +642,7 @@ export default function EditEmployeePage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    <span className="text-red-500 mr-1">*</span> Aadhar Card
+                    Aadhar Card
                   </label>
                   <input
                     type="text"
@@ -642,10 +650,9 @@ export default function EditEmployeePage() {
                     maxLength={14}
                     inputMode="numeric"
                     {...register('aadharCard', {
-                      required: 'Aadhar card is required',
                       validate: (value) => {
                         const digits = (value || '').replace(/\s+/g, '');
-                        if (!digits) return 'Aadhar card is required';
+                        if (!digits) return true;
                         if (digits.length !== 12)
                           return 'Please enter a valid 12-digit Aadhar number (e.g., 1234 5678 9012)';
                         return true;
@@ -666,13 +673,14 @@ export default function EditEmployeePage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    PAN Card
+                    <span className="text-red-500 mr-1">*</span> PAN Card
                   </label>
                   <input
                     type="text"
                     placeholder="Enter PAN number (e.g., ABCDE1234F)"
                     {...register('panCard', {
                       setValueAs: (value) => String(value || '').trim().toUpperCase(),
+                      required: 'PAN number is required',
                       pattern: {
                         value: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
                         message: 'Please enter a valid PAN number (e.g., ABCDE1234F)'

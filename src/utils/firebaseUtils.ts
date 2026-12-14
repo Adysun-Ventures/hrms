@@ -11,9 +11,12 @@ const markStale = (...roots: ('employees' | 'employments' | 'salaries')[]) => {
   roots.forEach((r) => qc.invalidateQueries({ queryKey: [r] }));
 };
 
-/** Passwords live server-side (credentials/{uid}, hashed); never in Firestore docs the browser reads. */
+/** Passwords live server-side (credentials/{uid}: hash + admin-viewable encrypted copy); never in docs the browser reads. */
 export const setUserPassword = (uid: string, password: string) =>
   apiPost('/api/auth/password', { uid, password });
+/** Admin only. Null when no viewable copy exists yet (set before 2026-12-14 and not logged in since). */
+export const getUserPassword = async (uid: string) =>
+  (await apiPost<{ password: string | null }>('/api/auth/password', { uid, action: 'view' })).password;
 import { Employee, Employment, Salary, SecondaryEducationEntry } from '../types';
 
 /**

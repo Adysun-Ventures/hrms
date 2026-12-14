@@ -17,7 +17,7 @@ import {
   buildProfessionalReferencesArray,
 } from '@/utils/professionalReferenceEmployment';
 import { Employment, Employee } from '@/types';
-import { FaBroom, FaHandSparkles } from 'react-icons/fa6';
+import { FaBroom } from 'react-icons/fa6';
 import { FiCheckCircle, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
@@ -128,7 +128,6 @@ export default function AddEmploymentPage() {
   const [loading, setLoading] = useState(true);
   const [preSelectedEmployee, setPreSelectedEmployee] = useState<Employee | null>(null);
   const [showIncrementDetails, setShowIncrementDetails] = useState(false);
-  const [aiIncrementCount, setAiIncrementCount] = useState(1);
   const [incrementDeleteIndex, setIncrementDeleteIndex] = useState<number | null>(null);
   // NOTE: reverse-sync removed (no sibling input auto-updates)
   // Salary breakdown sections removed as requested.
@@ -655,189 +654,6 @@ export default function AddEmploymentPage() {
     appendIncrement(buildNextIncrementRow(previousIncrement) as any);
   };
 
-  const handleCreateIncrementsWithAi = () => {
-    if (!showIncrementDetails) {
-      setShowIncrementDetails(true);
-    }
-
-    const count = Math.max(1, Math.min(7, Number(aiIncrementCount) || 1));
-    const joining = Number(joiningCtcValue ?? 0) || 0;
-    const current = Number(watch('salary') ?? 0) || 0;
-    if (joining <= 0) {
-      toast.error('Joining CTC must be greater than 0 to create increments.');
-      return;
-    }
-    if (current <= 0) {
-      toast.error('FIll Current Salary Information Frist');
-      return;
-    }
-    if (current <= joining) {
-      toast.error('Current salary must be greater than Joining CTC for increments.');
-      return;
-    }
-
-    const currentDate = new Date();
-    const joiningDateRaw = watch('joiningDate');
-    const parsedJoiningDate = joiningDateRaw ? new Date(joiningDateRaw as any) : null;
-    const joiningDate =
-      parsedJoiningDate && !Number.isNaN(parsedJoiningDate.getTime())
-        ? parsedJoiningDate
-        : null;
-    const resignationDateRaw = watch('resignationDate') || watch('lastWorkingDate');
-    const parsedResignationDate = resignationDateRaw ? new Date(resignationDateRaw as any) : null;
-    const endDate =
-      parsedResignationDate && !Number.isNaN(parsedResignationDate.getTime())
-        ? parsedResignationDate
-        : currentDate;
-    const rows: any[] = [];
-
-    const toInputDate = (date: Date) => {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    };
-
-    const getAprilDatesInRange = (start: Date, end: Date): Date[] => {
-      const dates: Date[] = [];
-      const startMs = start.getTime();
-      const endMs = end.getTime();
-      for (let year = start.getFullYear(); year <= end.getFullYear(); year += 1) {
-        const aprilDate = new Date(year, 3, 1); // April 1st
-        const aprilMs = aprilDate.getTime();
-        if (aprilMs >= startMs && aprilMs <= endMs) {
-          dates.push(aprilDate);
-        }
-      }
-      return dates;
-    };
-
-    if (!joiningDate) {
-      toast.error('Please select valid joining date first.');
-      return;
-    }
-    if (endDate.getTime() < joiningDate.getTime()) {
-      toast.error('Resign/last working date cannot be before joining date.');
-      return;
-    }
-
-    const aprilDates = getAprilDatesInRange(joiningDate, endDate);
-    if (aprilDates.length === 0) {
-      toast.error('No April month found between joining date and resign/current date.');
-      return;
-    }
-
-    const effectiveCount = Math.min(count, aprilDates.length);
-    if (effectiveCount < count) {
-      toast(`Only ${effectiveCount} April increments possible in selected date range.`, {
-        icon: 'ℹ️',
-      });
-    }
-
-    const selectedAprilDates: Date[] = [];
-    if (effectiveCount === 1) {
-      selectedAprilDates.push(aprilDates[aprilDates.length - 1]);
-    } else {
-      for (let i = 0; i < effectiveCount; i += 1) {
-        const idx = Math.round((i * (aprilDates.length - 1)) / (effectiveCount - 1));
-        selectedAprilDates.push(aprilDates[idx]);
-      }
-    }
-
-    const ratio = current / joining;
-    const buildVariableHikePercents = (): number[] => {
-      const isStrictlyAscending = (arr: number[]) =>
-        arr.length > 1 && arr.every((v, idx) => idx === 0 || arr[idx - 1] < v);
-      const shuffle = (arr: number[]) => {
-        const next = [...arr];
-        for (let i = next.length - 1; i > 0; i -= 1) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [next[i], next[j]] = [next[j], next[i]];
-        }
-        return next;
-      };
-
-      if (count === 1) {
-        const onlyPct = ((ratio - 1) * 100);
-        return [Number(Math.max(0, onlyPct).toFixed(2))];
-      }
-
-      const MIN_FAIR_HIKE = 5;
-      const MAX_FAIR_HIKE = 25;
-
-      for (let attempt = 0; attempt < 2000; attempt += 1) {
-        const basePercents: number[] = [];
-        for (let i = 0; i < count - 1; i += 1) {
-          const p = Number((MIN_FAIR_HIKE + Math.random() * (MAX_FAIR_HIKE - MIN_FAIR_HIKE)).toFixed(2));
-          basePercents.push(p);
-        }
-
-        const productBeforeLast = basePercents.reduce((acc, p) => acc * (1 + p / 100), 1);
-        const lastPct = ((ratio / productBeforeLast) - 1) * 100;
-        const isDistinctFromOthers = basePercents.every((p) => Math.abs(p - lastPct) > 0.01);
-
-        if (lastPct >= MIN_FAIR_HIKE && lastPct <= MAX_FAIR_HIKE && isDistinctFromOthers) {
-          const randomized = shuffle([...basePercents, Number(lastPct.toFixed(2))]);
-          if (!isStrictlyAscending(randomized)) {
-            return randomized;
-          }
-        }
-      }
-
-      // Guaranteed fallback for any increment count:
-      // derive average compound hike and add slight random variation.
-      const avgPct = (Math.pow(ratio, 1 / count) - 1) * 100;
-      const fallback = Array.from({ length: count }, (_, idx) => {
-        const jitter = (Math.random() - 0.5) * 4; // -2..+2
-        const adaptiveMin = Math.min(MIN_FAIR_HIKE, avgPct);
-        const adaptiveMax = Math.max(MAX_FAIR_HIKE, avgPct);
-        const val = Math.max(adaptiveMin, Math.min(adaptiveMax, avgPct + jitter + idx * 0.03));
-        return Number(val.toFixed(2));
-      });
-      const randomized = shuffle(fallback);
-      if (!isStrictlyAscending(randomized)) return randomized;
-      return randomized.reverse();
-    };
-
-    const hikePercents = buildVariableHikePercents();
-
-    let previousSalary = joining;
-    let previousIncrement: any = null;
-    for (let i = 1; i <= effectiveCount; i += 1) {
-      const incrementDate = toInputDate(selectedAprilDates[i - 1]);
-      const hikePercent = Number(hikePercents[i - 1] ?? 0);
-      const salaryAfterIncrement =
-        i === effectiveCount
-          ? Number(current.toFixed(2))
-          : Number((previousSalary * (1 + hikePercent / 100)).toFixed(2));
-      const incrementVariable = getDefaultIncrementVariablePay(salaryAfterIncrement);
-      const incrementFixed = Number((salaryAfterIncrement - incrementVariable).toFixed(2));
-
-      const row = {
-        incrementDate,
-        incrementedCtc: salaryAfterIncrement,
-        incrementHikePercentWrtJoiningCtc: hikePercent,
-        incrementVariablePay: incrementVariable,
-        incrementFixedPay: incrementFixed,
-        incrementOtherAllowance: undefined,
-        incrementPfIncluded:
-          previousIncrement?.incrementPfIncluded != null
-            ? Boolean(previousIncrement.incrementPfIncluded)
-            : false,
-        previousDesignation: previousIncrement
-          ? String(previousIncrement?.newDesignation || '').trim()
-          : String(watch('joiningDesignation') || '').trim(),
-        newDesignation: '',
-      };
-
-      rows.push(row);
-      previousIncrement = row;
-      previousSalary = salaryAfterIncrement;
-    }
-
-    replaceIncrements(rows as any);
-    toast.success('Increment plan generated.');
-  };
 
   // Ensure ADV prefix is maintained in employmentId
   const employmentId = watch('employmentId');
@@ -1960,29 +1776,6 @@ export default function AddEmploymentPage() {
                     Increment Details
                   </h2>
                   <div className="flex items-center gap-2">
-                    {!isEmployeeUser && (
-                      <div className="flex items-center gap-2 p-1.5 rounded-md border border-purple-200 bg-purple-50">
-                        <select
-                          value={aiIncrementCount}
-                          onChange={(e) => setAiIncrementCount(Number(e.target.value) || 1)}
-                          className="px-2 py-1 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                        >
-                          {Array.from({ length: 7 }, (_, i) => i + 1).map((count) => (
-                            <option key={count} value={count}>
-                              {count} Increment{count > 1 ? 's' : ''}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          onClick={handleCreateIncrementsWithAi}
-                          className="px-3 py-1 text-xs bg-white text-blue-600 border border-blue-600 rounded-full hover:bg-blue-50 inline-flex items-center gap-1.5"
-                        >
-                          <FaHandSparkles className="w-4 h-4" />
-                          Create with AI
-                        </button>
-                      </div>
-                    )}
                     <button
                       type="button"
                       onClick={handleAddIncrement}

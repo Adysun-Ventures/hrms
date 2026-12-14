@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { MONTH_SHORT_NAMES, salaryMonthStatus, type MonthStatus } from '@/utils/missingSalaryUtils';
 import type { Employment, Salary } from '@/types';
 
 const CELL: Record<MonthStatus, string> = {
-  paid: 'bg-green-500 hover:bg-green-600',
-  missing: 'bg-red-400 hover:bg-red-500',
-  pending: 'bg-amber-300',
+  paid: 'bg-green-500 hover:bg-green-600 text-white',
+  missing: 'bg-red-500 hover:bg-red-600 text-white',
+  pending: 'bg-amber-300 text-amber-900',
   none: 'bg-gray-100',
 };
+const SHORT: Record<MonthStatus, string> = { paid: 'Added', missing: 'Missing', pending: 'Due', none: '' };
 const LABEL: Record<MonthStatus, string> = {
   paid: 'Salary added',
   missing: 'Salary missing',
@@ -24,14 +25,8 @@ interface Props {
 }
 
 export default function SalaryHeatmap({ employeeId, employments, salaries, addHref }: Props) {
-  const scroller = useRef<HTMLDivElement>(null);
   const { years, status } = useMemo(() => salaryMonthStatus(employments, salaries), [employments, salaries]);
   const salaryId = useMemo(() => new Map(salaries.map((s) => [`${s.year}-${s.month}`, s.id])), [salaries]);
-
-  // Latest year (current or last employment year) sits at the right; show it first.
-  useEffect(() => {
-    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
-  }, [years.length]);
 
   if (!years.length) return null;
 
@@ -48,33 +43,37 @@ export default function SalaryHeatmap({ employeeId, employments, salaries, addHr
         </div>
       </div>
 
-      <div ref={scroller} className="flex gap-3 overflow-x-auto snap-x pb-2">
-        {years.map((year) => {
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1">
+        <span />
+        <div className="grid grid-cols-12 gap-1">
+          {MONTH_SHORT_NAMES.map((name) => (
+            <span key={name} className="text-center text-xs text-gray-500">{name}</span>
+          ))}
+        </div>
+        <span />
+        {[...years].reverse().map((year) => {
           const months = MONTH_SHORT_NAMES.map((name, i) => ({ name, m: i + 1, s: status.get(`${year}-${i + 1}`) || 'none' }));
           const paid = months.filter((x) => x.s === 'paid').length;
           const missing = months.filter((x) => x.s === 'missing').length;
           return (
-            <div key={year} className="snap-end shrink-0 rounded-md border border-gray-200 p-3">
-              <div className="flex items-baseline justify-between mb-2">
-                <span className="text-sm font-semibold text-gray-900">{year}</span>
-                <span className="text-xs text-gray-500">
-                  {paid} added{missing ? <span className="text-red-600"> · {missing} missing</span> : null}
-                </span>
-              </div>
+            <div key={year} className="contents">
+              <span className="text-sm font-semibold text-gray-900">{year}</span>
               <div className="grid grid-cols-12 gap-1">
                 {months.map(({ name, m, s }) => {
                   const title = `${name} ${year}: ${LABEL[s]}`;
-                  const cell = `block w-5 h-5 rounded-sm ${CELL[s]}`;
+                  const cell = `flex items-center justify-center w-full h-6 rounded-sm text-[11px] font-medium ${CELL[s]}`;
                   const href =
                     s === 'paid' ? `/salaries/${salaryId.get(`${year}-${m}`)}?employeeId=${employeeId}` : s === 'missing' ? addHref : '';
-                  return (
-                    <div key={m} className="flex flex-col items-center gap-0.5">
-                      {href ? <a href={href} title={title} aria-label={title} className={cell} /> : <span title={title} className={cell} />}
-                      <span className="text-[10px] text-gray-400">{name[0]}</span>
-                    </div>
+                  return href ? (
+                    <a key={m} href={href} title={title} aria-label={title} className={cell}>{SHORT[s]}</a>
+                  ) : (
+                    <span key={m} title={title} className={cell}>{SHORT[s]}</span>
                   );
                 })}
               </div>
+              <span className="text-xs text-gray-500">
+                {paid} added{missing ? <span className="text-red-600"> · {missing} missing</span> : null}
+              </span>
             </div>
           );
         })}

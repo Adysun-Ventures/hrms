@@ -126,6 +126,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const bMs = toDateMs(b?.updatedAt) || toDateMs(b?.startDate || b?.joiningDate);
         return bMs - aMs;
       });
+      // employeeStatus only means something once a resignation is recorded.
+      if (rows[0]?.isResignation !== true) return '';
       return String(rows[0]?.employeeStatus || '').trim().toLowerCase();
     } catch (error) {
       console.error('Failed to evaluate employee employment status:', error);

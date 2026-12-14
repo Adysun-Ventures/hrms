@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { hashPassword, verifyPassword } from './lib/password';
+import { decryptPassword, encryptPassword, hashPassword, verifyPassword } from './lib/password';
 import login from './functions/auth-login';
 
 const post = (body: unknown) =>
@@ -36,5 +36,20 @@ describe('password hashing', () => {
     expect(await verifyPassword('s3cret', h)).toBe(true);
     expect(await verifyPassword('wrong', h)).toBe(false);
     expect(await verifyPassword('s3cret', 'plain')).toBe(false);
+  });
+});
+
+describe('admin-viewable password copy', () => {
+  it('round-trips with the key and fails safe without it', () => {
+    process.env.PASSWORD_VIEW_KEY = 'test-key';
+    const enc = encryptPassword('s3cret')!;
+    expect(enc).not.toContain('s3cret');
+    expect(decryptPassword(enc)).toBe('s3cret');
+    expect(decryptPassword(enc.replace(/.$/, (c) => (c === '0' ? '1' : '0')))).toBeNull();
+    expect(decryptPassword(undefined)).toBeNull();
+    process.env.PASSWORD_VIEW_KEY = 'other-key';
+    expect(decryptPassword(enc)).toBeNull();
+    delete process.env.PASSWORD_VIEW_KEY;
+    expect(encryptPassword('s3cret')).toBeNull();
   });
 });

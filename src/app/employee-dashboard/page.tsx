@@ -49,8 +49,8 @@ function Card({ title, icon, viewHref, editHref, editLabel = 'Edit', rows, empty
 
 function Action({ href, icon, label, tone }: { href: string; icon: ReactNode; label: string; tone: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
-      <span className={tone}>{icon}</span>
+    <Link href={href} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border ${label.startsWith('Add') ? 'border-green-600 bg-green-600 text-white hover:bg-green-700' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}>
+      <span className={label.startsWith('Add') ? '' : tone}>{icon}</span>
       {label}
     </Link>
   );
@@ -154,7 +154,7 @@ export default function EmployeeDashboardPage() {
         <div>
           <h1 className="text-xl font-bold text-gray-800">Hi, {employee?.name?.split(' ')[0] || currentUserData.name || 'there'}</h1>
           <p className="text-sm text-gray-600">
-            {toTitleCase(job?.jobTitle || job?.designation || '') || 'Employee'} · {formatDateToDayMonYear(new Date())}
+            {[toTitleCase(job?.jobTitle || job?.designation || '') || 'Employee', job?.employmentId || employee?.employeeId].filter(Boolean).join(' · ')}
             {resigned && lwd && <span className="text-red-600"> · Last working day {formatDateToDayMonYear(lwd)}</span>}
           </p>
         </div>

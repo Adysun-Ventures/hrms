@@ -1,7 +1,8 @@
 
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useRouter } from '@/lib/navigation';
-import { FiChevronLeft } from 'react-icons/fi';
+import { FiChevronLeft, FiDownload } from 'react-icons/fi';
+import toast, { Toaster } from 'react-hot-toast';
 
 export default function EmployeeCompanyInformationPage() {
   const router = useRouter();
@@ -67,6 +68,7 @@ A2, 704, Kanchanpushp Society Kavesar, Thane West, Thane, Maharashtra - 400607`,
         { label: 'Company Information', isCurrent: true },
       ]}
     >
+      <Toaster position="top-center" />
       <div className="pt-6 md:pt-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           <div className="px-6 py-5">
@@ -81,6 +83,19 @@ A2, 704, Kanchanpushp Society Kavesar, Thane West, Thane, Maharashtra - 400607`,
               </button>
 
               <h1 className="col-span-2 text-center text-2xl font-bold text-gray-800">Company Information</h1>
+
+              <button
+                type="button"
+                onClick={() =>
+                  import('@/utils/companyInfoPdf')
+                    .then((m) => m.downloadCompanyInfoPdf(company, hardcodedContactReferences))
+                    .catch(() => toast.error('Could not create PDF'))
+                }
+                className="justify-self-end inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full border border-blue-500 bg-white text-blue-500 hover:bg-blue-50 text-sm"
+              >
+                <FiDownload className="w-4 h-4" />
+                Download PDF
+              </button>
             </div>
           </div>
 

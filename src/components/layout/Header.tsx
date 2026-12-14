@@ -137,13 +137,13 @@ const Header = () => {
               : 'Working'}
           </span>
         )}
-        {currentEmployee && !currentAdmin && !isEmployeeExited && myJob?.id && (
+        {currentEmployee && !currentAdmin && !isEmployeeExited && (
           <Link
-            href={`/employments/${myJob.id}/edit#resignation`}
+            href={myJob?.id ? `/employments/${myJob.id}/edit#resignation` : '/employments/add'}
             className="hidden sm:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full border border-red-600 bg-white text-xs font-semibold text-red-600 hover:bg-red-50"
           >
             <FiUserMinus className="w-3.5 h-3.5" />
-            {myJob.isResignation ? 'Edit Resignation' : 'Mark Resignation'}
+            {myJob?.isResignation ? 'Edit Resignation' : 'Mark Resignation'}
           </Link>
         )}
 

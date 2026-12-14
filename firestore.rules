@@ -13,6 +13,8 @@ service cloud.firestore {
     function isEmployee() { return signedIn() && request.auth.token.role == 'employee' && me() != null; }
     function ownsDoc() { return isEmployee() && resource.data.employeeId == me(); }
     function keepsOwner() { return request.resource.data.employeeId == resource.data.employeeId; }
+    // Missing and '' both mean "no status".
+    function statusOf(d) { return d.get('employeeStatus', '') == null ? '' : d.get('employeeStatus', ''); }
 
     // Password hashes: server (Admin SDK) only.
     match /credentials/{uid} {
@@ -33,9 +35,9 @@ service cloud.firestore {
       allow read, write: if isAdmin();
       allow read: if ownsDoc();
       allow create: if isEmployee() && request.resource.data.employeeId == me()
-        && request.resource.data.get('employeeStatus', null) == null;
+        && statusOf(request.resource.data) == '';
       allow update: if ownsDoc() && keepsOwner()
-        && request.resource.data.get('employeeStatus', null) == resource.data.get('employeeStatus', null);
+        && statusOf(request.resource.data) == statusOf(resource.data);
     }
 
     // Employees can add/edit their own salary entries (My Salary → Add / Edit).

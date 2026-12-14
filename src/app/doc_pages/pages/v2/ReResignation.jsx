@@ -495,21 +495,6 @@ export default function ReResignationV2({ variant = "resignation" }) {
   );
 
   const pdfDocument = useMemo(() => <ReResignationPDF data={formData} variant={variant} />, [formData, variant]);
-  const canGenerate = Boolean(
-    employee?.id &&
-      officialMail &&
-      sentMailDate &&
-      sentMailHour &&
-      sentMailMinute &&
-      sentMailMeridiem &&
-      designation &&
-      hrRepliesDate &&
-      hrRepliesHour &&
-      hrRepliesMinute &&
-      hrRepliesMeridiem &&
-      lastWorkingDay
-  );
-
   const validate = () => {
     if (!employee?.id) return toast.error("Select employee");
     if (!officialMail) return toast.error("Official mail is missing for selected employee");
@@ -548,7 +533,6 @@ export default function ReResignationV2({ variant = "resignation" }) {
               label: "Generate",
               icon: <FiDownload size={18} />,
               variant: "success",
-              disabled: !canGenerate,
               onClick: generate,
             },
           ]}
@@ -819,7 +803,6 @@ export default function ReResignationV2({ variant = "resignation" }) {
             <button
               type="button"
               onClick={generate}
-              disabled={!canGenerate}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-green-600 text-white hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
             >
               <FiDownload size={18} />

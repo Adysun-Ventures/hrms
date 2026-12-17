@@ -15,7 +15,7 @@ const toMs = (v: any) => {
  * `credentials/{uid}` and the response carries a Firebase custom token whose claims
  * (`role`, `employeeId`) are what firestore.rules check.
  */
-export default async function handler(req: Request) {
+export default async function handler(req: Request, context?: { ip?: string; geo?: { city?: string } }) {
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   try {
     const body = await req.json().catch(() => ({}));
@@ -94,7 +94,9 @@ export default async function handler(req: Request) {
             userType: 'employee',
           };
 
-    return Response.json({ token, user });
+    // Netlify knows the caller's IP/city; third-party lookups from the browser get blocked.
+    const network = { ipAddress: context?.ip || '-', city: context?.geo?.city || '-' };
+    return Response.json({ token, user, network });
   } catch (error) {
     console.error('Login failed:', error);
     return Response.json({ error: 'Login is unavailable right now. Please try again.' }, { status: 500 });

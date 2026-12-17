@@ -8,7 +8,7 @@ import {
   closeLoginLog,
   touchLoginLog,
 } from '../utils/firebaseUtils';
-import { collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 
 type AdminUser = {
   id: string;
@@ -163,37 +163,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return 'Unknown';
   };
 
-  const fetchClientNetworkMeta = async () => {
-    try {
-      // Primary: ipapi.co provides ip + location fields
-      const res = await fetch('https://ipapi.co/json/');
-      if (res.ok) {
-        const data = await res.json();
-        const ipAddress =
-          data?.ip ||
-          data?.ip_address ||
-          data?.query ||
-          '-';
-        const city =
-          data?.city ||
-          data?.region ||
-          data?.region_code ||
-          '-';
-        if (ipAddress !== '-' || city !== '-') {
-          return { ipAddress, city };
-        }
-      }
-
-      // Fallback: ipify for IP only (location may remain '-')
-      const ipRes = await fetch('https://api.ipify.org?format=json');
-      if (!ipRes.ok) return { ipAddress: '-', city: '-' };
-      const ipData = await ipRes.json();
-      return { ipAddress: ipData?.ip || '-', city: '-' };
-    } catch {
-      return { ipAddress: '-', city: '-' };
-    }
-  };
-
   // Restore sessions from localStorage on component mount.
   // Cookie and localStorage must agree, otherwise /login <-> dashboard can loop.
   useEffect(() => {
@@ -306,9 +275,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Note: no employment-status-based auto-logout.
 
   const signInWithCredentials = async (phoneNumber: string, password: string) => {
-    // IP/city lookup for the login log runs alongside the login call instead of after it
-    // (it never rejects; failures resolve to '-').
-    const networkMetaPromise = fetchClientNetworkMeta();
     try {
       // Password is checked on the server; it answers with a Firebase custom token whose
       // claims (role, employeeId) are what firestore.rules enforce.
@@ -323,10 +289,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userData = json.user;
 
       const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-      // IP/city lookups can take seconds; fill them into the log after login instead of blocking it.
-      const patchNetworkMeta = (logId: string) =>
-        networkMetaPromise.then((m) => updateDoc(doc(db, 'login_logs', logId), m)).catch(() => {});
       const logMeta = {
+        ipAddress: json.network?.ipAddress || '-',
+        city: json.network?.city || '-',
         userAgent: ua || '-',
         deviceType: getDeviceType(ua),
         browserNameVersion: getBrowserNameVersion(ua),
@@ -346,7 +311,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem('adminSessionId', sessionId);
         localStorage.setItem('adminData', JSON.stringify(safeAdmin));
         localStorage.setItem('adminLoginLogId', adminLogId);
-        patchNetworkMeta(adminLogId);
 
         // Cookie marks the session for restore on reload.
         clearCookie('employeeSessionId');
@@ -374,7 +338,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         getLatestEmploymentStatus(userData.id),
       ]);
       localStorage.setItem('employeeLoginLogId', employeeLogId);
-      patchNetworkMeta(employeeLogId);
 
       clearCookie('adminSessionId');
       setSessionCookie('employeeSessionId', userData.id);

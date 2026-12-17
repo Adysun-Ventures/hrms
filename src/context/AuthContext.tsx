@@ -8,7 +8,7 @@ import {
   closeLoginLog,
   touchLoginLog,
 } from '../utils/firebaseUtils';
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 
 type AdminUser = {
   id: string;
@@ -323,10 +323,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userData = json.user;
 
       const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-      const networkMeta = await networkMetaPromise;
+      // IP/city lookups can take seconds; fill them into the log after login instead of blocking it.
+      const patchNetworkMeta = (logId: string) =>
+        networkMetaPromise.then((m) => updateDoc(doc(db, 'login_logs', logId), m)).catch(() => {});
       const logMeta = {
-        ipAddress: networkMeta.ipAddress,
-        city: networkMeta.city,
         userAgent: ua || '-',
         deviceType: getDeviceType(ua),
         browserNameVersion: getBrowserNameVersion(ua),
@@ -346,6 +346,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem('adminSessionId', sessionId);
         localStorage.setItem('adminData', JSON.stringify(safeAdmin));
         localStorage.setItem('adminLoginLogId', adminLogId);
+        patchNetworkMeta(adminLogId);
 
         // Cookie marks the session for restore on reload.
         clearCookie('employeeSessionId');
@@ -362,14 +363,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem('employeeSessionId', userData.id);
       localStorage.setItem('employeeData', JSON.stringify(safeEmployee));
 
-      const employeeLogId = await createLoginLog({
-        userId: userData.id,
-        userType: 'employee',
-        userName: userData.name,
-        sessionId: userData.id,
-        ...logMeta,
-      });
+      const [employeeLogId, employmentStatus] = await Promise.all([
+        createLoginLog({
+          userId: userData.id,
+          userType: 'employee',
+          userName: userData.name,
+          sessionId: userData.id,
+          ...logMeta,
+        }),
+        getLatestEmploymentStatus(userData.id),
+      ]);
       localStorage.setItem('employeeLoginLogId', employeeLogId);
+      patchNetworkMeta(employeeLogId);
 
       clearCookie('adminSessionId');
       setSessionCookie('employeeSessionId', userData.id);
@@ -377,7 +382,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setCurrentEmployee(safeEmployee);
       setCurrentAdmin(null);
       setCurrentUserData(safeEmployee);
-      setIsEmployeeExited((await getLatestEmploymentStatus(userData.id)) === 'exited');
+      setIsEmployeeExited(employmentStatus === 'exited');
       return { employee: safeEmployee, userType: 'employee' };
     } catch (error) {
       console.error('Error during credential sign in:', error);

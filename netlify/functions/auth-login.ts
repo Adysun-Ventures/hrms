@@ -26,20 +26,25 @@ export default async function handler(req: Request) {
 
     const db = adminDb();
     let role: 'admin' | 'employee';
-    let snap = await db.collection('admins').where('mobile', '==', phone).limit(1).get();
-    let userDoc = snap.docs[0];
+    const [adminSnap, empSnap] = await Promise.all([
+      db.collection('admins').where('mobile', '==', phone).limit(1).get(),
+      db.collection('employees').where('phone', 'in', [phone, `+91${phone}`]).limit(1).get(),
+    ]);
+    let userDoc = adminSnap.docs[0];
     if (userDoc && userDoc.data().active) {
       role = 'admin';
     } else {
-      snap = await db.collection('employees').where('phone', 'in', [phone, `+91${phone}`]).limit(1).get();
-      userDoc = snap.docs[0];
+      userDoc = empSnap.docs[0];
       if (!userDoc) return Response.json({ error: INVALID }, { status: 401 });
       role = 'employee';
     }
 
     const uid = userDoc.id;
     const data = userDoc.data();
-    const cred = await db.collection('credentials').doc(uid).get();
+    const [cred, emps] = await Promise.all([
+      db.collection('credentials').doc(uid).get(),
+      role === 'employee' ? db.collection('employments').where('employeeId', '==', uid).get() : null,
+    ]);
 
     // Passwords live only as scrypt hashes in credentials/{uid} (all users migrated 2026-11-11).
     if (!cred.exists || !(await verifyPassword(password, cred.data()?.hash))) {
@@ -51,8 +56,7 @@ export default async function handler(req: Request) {
       if (enc) await cred.ref.update({ enc });
     }
 
-    if (role === 'employee') {
-      const emps = await db.collection('employments').where('employeeId', '==', uid).get();
+    if (emps) {
       const latest = emps.docs
         .map((d) => d.data())
         .sort((a, b) => (toMs(b.updatedAt) || toMs(b.startDate || b.joiningDate)) - (toMs(a.updatedAt) || toMs(a.startDate || a.joiningDate)))[0];

@@ -571,7 +571,7 @@ export default function EmploymentViewPage() {
               <div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
                   <h2 className="text-lg font-semibold text-gray-800">
-                    Where Were You Employed & Address
+                    Office & Address
                   </h2>
                 </div>
 
@@ -1264,7 +1264,7 @@ export default function EmploymentViewPage() {
                 <p className="text-lg font-medium text-gray-900 whitespace-normal break-words">
                   {whereEmployedRaw(employment as any)}
                 </p>
-                <p className="text-sm text-gray-500">Where Were You Employed?</p>
+                <p className="text-sm text-gray-500">Office</p>
               </div>
 
               {/* <div>
@@ -1418,7 +1418,7 @@ export default function EmploymentViewPage() {
                   </div>
                   <div>
                     <p className="text-lg font-medium text-gray-900">{displayCurrency(joiningConveyance)}</p>
-                    <p className="text-sm text-gray-500">Conveyance Allowance (₹)</p>
+                    <p className="text-sm text-gray-500">Conveyance (₹)</p>
                   </div>
                   <div>
                     <p className="text-lg font-medium text-gray-900">{displayCurrency(joiningOtherAllowance)}</p>
@@ -1477,7 +1477,7 @@ export default function EmploymentViewPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-sm text-gray-500 mb-1">Hike % WRT Joining CTC</p>
+                              <p className="text-sm text-gray-500 mb-1">Hike % (vs Joining)</p>
                               <p className="text-base font-medium text-gray-900">
                                 {inc.incrementHikePercentWrtJoiningCtc != null
                                   ? `${Number(inc.incrementHikePercentWrtJoiningCtc).toFixed(2)}%`
@@ -1547,7 +1547,7 @@ export default function EmploymentViewPage() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-sm text-gray-500 mb-1">Conveyance Allowance (₹)</p>
+                              <p className="text-sm text-gray-500 mb-1">Conveyance (₹)</p>
                               <p className="text-base font-medium text-gray-900">
                                 {formatCurrency(2000)}
                               </p>
@@ -1679,7 +1679,7 @@ export default function EmploymentViewPage() {
 
               <div>
                 <p className="text-lg font-medium text-gray-900">{displayCurrency(currentConveyance)}</p>
-                <p className="text-sm text-gray-500">Conveyance Allowance (₹)</p>
+                <p className="text-sm text-gray-500">Conveyance (₹)</p>
               </div>
 
               <div>

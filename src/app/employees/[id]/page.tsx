@@ -468,7 +468,7 @@ export default function EmployeeViewPage() {
 
               <div>
                 <p className="text-lg font-medium text-gray-900">{employee.email || '-'}</p>
-                <p className="text-sm text-gray-500">Personal Email Id</p>
+                <p className="text-sm text-gray-500">Email</p>
               </div>
 
               <div>
@@ -496,7 +496,7 @@ export default function EmployeeViewPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
                 <p className="text-lg font-medium text-gray-900">{employee.aadharCard || '-'}</p>
-                <p className="text-sm text-gray-500">Aadhar Card</p>
+                <p className="text-sm text-gray-500">Aadhaar No.</p>
               </div>
 
               <div>
@@ -511,7 +511,7 @@ export default function EmployeeViewPage() {
 
               <div>
                 <p className="text-lg font-medium text-gray-900">{employee.panCard || '-'}</p>
-                <p className="text-sm text-gray-500">PAN Card</p>
+                <p className="text-sm text-gray-500">PAN</p>
               </div>
             </div>
           </div>

@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from 'react';
+import FieldError from '@/components/ui/FieldError';
+import { V } from '@/utils/validation';
 import { useRouter } from '@/lib/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -222,87 +224,39 @@ export default function AddEmployeePage() {
         return !snap.empty;
       };
 
-      // Check if phone number is already registered
       const formattedPhoneNumber = `+91${data.phone}`;
-      const existingUser = await checkUserByPhone(formattedPhoneNumber);
-      
-      if (existingUser) {
-        setFieldError('phone' as any, {
-          type: 'manual',
-          message: 'Mobile number is already registered.',
-        } as any);
-        const userType = existingUser.userType === 'admin' ? 'admin' : 'employee';
-        throw new Error(`Phone number is already registered with an ${userType}`);
-      }
-
-      // Check Email uniqueness (employees collection)
       const emailValue = normalizeEmail((data as any).email);
-      if (emailValue) {
-        const emailExists = await existsInEmployeesByField('email', emailValue);
-        if (emailExists) {
-          setFieldError('email' as any, {
-            type: 'manual',
-            message: 'Email is already registered.',
-          } as any);
-          throw new Error('Email is already registered. Please use a different email.');
-        }
-      }
-
-      // Check Aadhaar uniqueness (stored without spaces)
       const aadharDigits = normalizeDigits((data as any).aadharCard);
-      if (aadharDigits) {
-        const aadharExists = await existsInEmployeesByField('aadharCard', aadharDigits);
-        if (aadharExists) {
-          setFieldError('aadharCard' as any, {
-            type: 'manual',
-            message: 'Aadhaar number is already registered.',
-          } as any);
-          throw new Error('Aadhaar number is already registered. Please use a different Aadhaar number.');
-        }
-      }
-
-      // Validate PAN card if provided
-      if (data.panCard && data.panCard.trim()) {
-        if (!validatePANFormat(data.panCard)) {
-          throw new Error('Please enter a valid PAN number (e.g., ABCDE1234F)');
-        }
-
-        // Check if PAN already exists
-        const panExists = await checkPANExistsAnywhere(data.panCard.toUpperCase());
-        if (panExists) {
-          setFieldError('panCard' as any, {
-            type: 'manual',
-            message: 'PAN number is already registered.',
-          } as any);
-          throw new Error('This PAN number is already registered. Please use a different PAN or contact support.');
-        }
-      }
-
-      // Check Driving License uniqueness
+      const panValue = normalizeUpper(data.panCard);
       const drivingLicenseValue = normalizeUpper((data as any).drivingLicense);
-      if (drivingLicenseValue) {
-        const drivingExists = await existsInEmployeesByField('drivingLicense', drivingLicenseValue);
-        if (drivingExists) {
-          setFieldError('drivingLicense' as any, {
-            type: 'manual',
-            message: 'Driving license is already registered.',
-          } as any);
-          throw new Error('Driving license is already registered. Please use a different driving license.');
-        }
+      const voterIdValue = normalizeUpper((data as any).voterID);
+      if (panValue && !validatePANFormat(panValue)) {
+        throw new Error('Please enter a valid PAN number (e.g., ABCDE1234F)');
       }
 
-      // Check Voter ID uniqueness
-      const voterIdValue = normalizeUpper((data as any).voterID);
-      if (voterIdValue) {
-        const voterExists = await existsInEmployeesByField('voterID', voterIdValue);
-        if (voterExists) {
-          setFieldError('voterID' as any, {
-            type: 'manual',
-            message: 'Voter ID is already registered.',
-          } as any);
-          throw new Error('Voter ID is already registered. Please use a different voter ID.');
-        }
+      // All uniqueness checks run at once; the first failure (in form order) is reported.
+      const [existingUser, emailExists, aadharExists, panExists, drivingExists, voterExists] = await Promise.all([
+        checkUserByPhone(formattedPhoneNumber),
+        emailValue ? existsInEmployeesByField('email', emailValue) : false,
+        aadharDigits ? existsInEmployeesByField('aadharCard', aadharDigits) : false,
+        panValue ? checkPANExistsAnywhere(panValue) : false,
+        drivingLicenseValue ? existsInEmployeesByField('drivingLicense', drivingLicenseValue) : false,
+        voterIdValue ? existsInEmployeesByField('voterID', voterIdValue) : false,
+      ]);
+
+      const fail = (field: string, message: string, error: string): never => {
+        setFieldError(field as any, { type: 'manual', message } as any);
+        throw new Error(error);
+      };
+      if (existingUser) {
+        const userType = existingUser.userType === 'admin' ? 'admin' : 'employee';
+        fail('phone', 'Mobile number is already registered.', `Phone number is already registered with an ${userType}`);
       }
+      if (emailExists) fail('email', 'Email is already registered.', 'Email is already registered. Please use a different email.');
+      if (aadharExists) fail('aadharCard', 'Aadhaar number is already registered.', 'Aadhaar number is already registered. Please use a different Aadhaar number.');
+      if (panExists) fail('panCard', 'PAN number is already registered.', 'This PAN number is already registered. Please use a different PAN or contact support.');
+      if (drivingExists) fail('drivingLicense', 'Driving license is already registered.', 'Driving license is already registered. Please use a different driving license.');
+      if (voterExists) fail('voterID', 'Voter ID is already registered.', 'Voter ID is already registered. Please use a different voter ID.');
 
       // Get admin data for audit fields
       const { adminId, currentTimestamp } = getAdminDataForAudit();
@@ -510,11 +464,11 @@ export default function AddEmployeePage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    <span className="text-red-500 mr-1">*</span> Name <span className="text-red-500 text-xs">(First Name &nbsp;&nbsp;&nbsp;&nbsp; Middle Name &nbsp;&nbsp;&nbsp;&nbsp; Last Name)</span>
+                    <span className="text-red-500 mr-1">*</span> Full Name
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter full name"
+                    placeholder="First Middle Last"
                     {...register('name', {
                       required: 'Name is required',
                       minLength: {
@@ -539,7 +493,7 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="tel"
-                    placeholder="Enter 10-digit mobile number"
+                    placeholder="10-digit mobile"
                     {...register('phone', {
                       required: 'Phone number is required',
                       pattern: {
@@ -563,7 +517,7 @@ export default function AddEmployeePage() {
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Auto: last 5 mobile digits + @@##"
+                      placeholder="Auto from mobile"
                       {...register('password', {
                         required: 'Password is required',
                         minLength: {
@@ -654,7 +608,7 @@ export default function AddEmployeePage() {
                         value={field.value}
                         onChange={field.onChange}
                         max="2025-12-31"
-                        placeholder="Select date of birth"
+                        placeholder="DD/MM/YYYY"
                         className="px-3 py-2"
                       />
                     )}
@@ -690,7 +644,7 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter home town"
+                    placeholder="e.g. Pune"
                     {...register('homeTown', {
                       maxLength: {
                         value: 50,
@@ -726,11 +680,11 @@ export default function AddEmployeePage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-1">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Personal Email Id
+                    Email
                   </label>
                   <input
                     type="email"
-                    placeholder="Enter email address"
+                    placeholder="name@example.com"
                     {...register('email', {
                       validate: (value) => {
                         if (!value) return true;
@@ -752,7 +706,7 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter current address"
+                    placeholder="House, street, city"
                     {...register('currentAddress', {
                     })}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -786,7 +740,7 @@ export default function AddEmployeePage() {
                   </div>
                   <input
                     type="text"
-                    placeholder="Enter permanent address (if different from current)"
+                    placeholder="House, street, city"
                     {...register('permanentAddress', {
                     })}
                     className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black ${
@@ -815,11 +769,11 @@ export default function AddEmployeePage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Aadhar Card
+                    Aadhaar No.
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter 12-digit Aadhar number"
+                    placeholder="12-digit Aadhaar"
                     maxLength={14}
                     inputMode="numeric"
                     {...register("aadharCard", {
@@ -845,11 +799,11 @@ export default function AddEmployeePage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    <span className="text-red-500 mr-1">*</span> PAN Card
+                    <span className="text-red-500 mr-1">*</span> PAN
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter PAN number (e.g., ABCDE1234F)"
+                    placeholder="ABCDE1234F"
                     {...register('panCard', {
                       setValueAs: (value) => String(value || '').trim().toUpperCase(),
                       required: 'PAN number is required',
@@ -872,10 +826,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter driving license number"
-                    {...register('drivingLicense')}
+                    placeholder="e.g. MH1220110012345"
+                    {...register('drivingLicense', V.drivingLicense)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="drivingLicense" />
                 </div>
 
                 <div>
@@ -884,10 +839,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter voter ID number"
-                    {...register('voterID')}
+                    placeholder="e.g. ABC1234567"
+                    {...register('voterID', V.voterID)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="voterID" />
                 </div>
 
 
@@ -920,10 +876,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter degree name (e.g., B.Tech, MBA)"
-                    {...register('graduation.degree')}
+                    placeholder="e.g. B.Tech"
+                    {...register('graduation.degree', V.text100)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="graduation.degree" />
                 </div>
 
                 <div>
@@ -932,10 +889,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter specialization/branch"
-                    {...register('graduation.branch')}
+                    placeholder="e.g. Mechanical"
+                    {...register('graduation.branch', V.text100)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="graduation.branch" />
                 </div>
 
                 <div>
@@ -988,10 +946,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter college/institution name"
-                    {...register('graduation.collegeName')}
+                    placeholder="College name"
+                    {...register('graduation.collegeName', V.text100)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="graduation.collegeName" />
                 </div>
 
                 <div>
@@ -1000,10 +959,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter university name"
-                    {...register('graduation.universityName')}
+                    placeholder="University name"
+                    {...register('graduation.universityName', V.text100)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="graduation.universityName" />
                 </div>
 
                 <div>
@@ -1012,10 +972,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="CGPA or Percentage"
-                    {...register('graduation.marks')}
+                    placeholder="e.g. 8.5 or 75%"
+                    {...register('graduation.marks', V.marks)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="graduation.marks" />
                 </div>
 
                 <div>
@@ -1024,10 +985,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter grade"
-                    {...register('graduation.grade')}
+                    placeholder="e.g. A+"
+                    {...register('graduation.grade', V.grade)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="graduation.grade" />
                 </div>
               </div>
             </div>
@@ -1110,10 +1072,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter branch/stream (e.g., Science, Commerce)"
-                          {...register(`secondaryEducation.${index}.twelthData.branch`)}
+                          placeholder="e.g. Science"
+                          {...register(`secondaryEducation.${index}.twelthData.branch`, V.text100)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.branch`} />
                       </div>
 
                       <div>
@@ -1166,10 +1129,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter school name"
-                          {...register(`secondaryEducation.${index}.twelthData.schoolName`)}
+                          placeholder="School name"
+                          {...register(`secondaryEducation.${index}.twelthData.schoolName`, V.text100)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.schoolName`} />
                       </div>
 
                       <div>
@@ -1178,10 +1142,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter board name"
-                          {...register(`secondaryEducation.${index}.twelthData.board`)}
+                          placeholder="e.g. CBSE"
+                          {...register(`secondaryEducation.${index}.twelthData.board`, V.text50)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.board`} />
                       </div>
 
                       <div>
@@ -1190,10 +1155,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Percentage"
-                          {...register(`secondaryEducation.${index}.twelthData.marks`)}
+                          placeholder="e.g. 75%"
+                          {...register(`secondaryEducation.${index}.twelthData.marks`, V.marks)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.marks`} />
                       </div>
 
                       <div>
@@ -1202,10 +1168,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter grade"
-                          {...register(`secondaryEducation.${index}.twelthData.grade`)}
+                          placeholder="e.g. A+"
+                          {...register(`secondaryEducation.${index}.twelthData.grade`, V.grade)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.grade`} />
                       </div>
                     </div>
                   )}
@@ -1218,10 +1185,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter diploma name"
-                          {...register(`secondaryEducation.${index}.diplomaData.name`)}
+                          placeholder="e.g. Diploma in IT"
+                          {...register(`secondaryEducation.${index}.diplomaData.name`, V.text100)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.name`} />
                       </div>
 
                       <div>
@@ -1230,10 +1198,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter specialization/branch"
-                          {...register(`secondaryEducation.${index}.diplomaData.branch`)}
+                          placeholder="e.g. Mechanical"
+                          {...register(`secondaryEducation.${index}.diplomaData.branch`, V.text100)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.branch`} />
                       </div>
 
                       <div>
@@ -1286,10 +1255,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter college/institution name"
-                          {...register(`secondaryEducation.${index}.diplomaData.collegeName`)}
+                          placeholder="College name"
+                          {...register(`secondaryEducation.${index}.diplomaData.collegeName`, V.text100)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.collegeName`} />
                       </div>
 
                       <div>
@@ -1298,10 +1268,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter institute name"
-                          {...register(`secondaryEducation.${index}.diplomaData.institute`)}
+                          placeholder="Institute name"
+                          {...register(`secondaryEducation.${index}.diplomaData.institute`, V.text100)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.institute`} />
                       </div>
 
                       <div>
@@ -1310,10 +1281,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Percentage"
-                          {...register(`secondaryEducation.${index}.diplomaData.marks`)}
+                          placeholder="e.g. 75%"
+                          {...register(`secondaryEducation.${index}.diplomaData.marks`, V.marks)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.marks`} />
                       </div>
 
                       <div>
@@ -1322,10 +1294,11 @@ export default function AddEmployeePage() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Enter grade"
-                          {...register(`secondaryEducation.${index}.diplomaData.grade`)}
+                          placeholder="e.g. A+"
+                          {...register(`secondaryEducation.${index}.diplomaData.grade`, V.grade)}
                           className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                         />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.grade`} />
                       </div>
                     </div>
                   )}
@@ -1400,10 +1373,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter school name"
-                    {...register('tenthStandard.schoolName')}
+                    placeholder="School name"
+                    {...register('tenthStandard.schoolName', V.text100)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="tenthStandard.schoolName" />
                 </div>
 
                 <div>
@@ -1412,10 +1386,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter board name"
-                    {...register('tenthStandard.board')}
+                    placeholder="e.g. CBSE"
+                    {...register('tenthStandard.board', V.text50)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="tenthStandard.board" />
                 </div>
 
                 <div>
@@ -1424,10 +1399,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Percentage"
-                    {...register('tenthStandard.marks')}
+                    placeholder="e.g. 75%"
+                    {...register('tenthStandard.marks', V.marks)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="tenthStandard.marks" />
                 </div>
 
                 <div>
@@ -1436,10 +1412,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter grade"
-                    {...register('tenthStandard.grade')}
+                    placeholder="e.g. A+"
+                    {...register('tenthStandard.grade', V.grade)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="tenthStandard.grade" />
                 </div>
 
                 <div>
@@ -1448,10 +1425,11 @@ export default function AddEmployeePage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter medium of instruction"
-                    {...register('tenthStandard.medium')}
+                    placeholder="e.g. English"
+                    {...register('tenthStandard.medium', V.letters)}
                     className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   />
+<FieldError errors={errors} name="tenthStandard.medium" />
                 </div>
               </div>
             </div>

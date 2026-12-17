@@ -255,7 +255,7 @@ export default function EmployeeProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="p-3">
                 <p className="text-lg font-medium text-gray-900">{displayEmployee?.phone || '-'}</p>
-                <p className="text-sm text-gray-500">Mobile No</p>
+                <p className="text-sm text-gray-500">Mobile No.</p>
               </div>
 
               <div className="p-3">
@@ -286,7 +286,7 @@ export default function EmployeeProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="p-3">
                 <p className="text-lg font-medium text-gray-900">{(displayEmployee as any)?.aadharCard || '-'}</p>
-                <p className="text-sm text-gray-500">Aadhar Card</p>
+                <p className="text-sm text-gray-500">Aadhaar No.</p>
               </div>
 
               <div className="p-3">
@@ -298,7 +298,7 @@ export default function EmployeeProfilePage() {
                 <p className="text-lg font-medium text-gray-900">
                   {(displayEmployee as any)?.panCard || (displayEmployee as any)?.panNumber || '-'}
                 </p>
-                <p className="text-sm text-gray-500">Pan Card</p>
+                <p className="text-sm text-gray-500">PAN</p>
               </div>
 
               <div className="p-3">

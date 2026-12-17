@@ -1,12 +1,33 @@
 import { FiCheckCircle, FiX } from 'react-icons/fi';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
 import toast, { Toaster } from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { getEmployeeSelfEmployment, updateEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employment } from '@/types';
+
+type FormKey =
+  | 'bankName' | 'accountNo' | 'ifscCode' | 'accountHolderName' | 'panNumber'
+  | 'reportingManager' | 'location' | 'workSchedule' | 'probationPeriod' | 'noticePeriod';
+
+// Blank is allowed; a filled value must match.
+const FIELDS: {
+  key: FormKey; label: string; placeholder: string; maxLength: number;
+  test?: RegExp; message?: string; upper?: boolean; heading?: string;
+}[] = [
+  { key: 'reportingManager', label: 'Reporting Manager', placeholder: 'Manager name', maxLength: 50, test: /^[A-Za-z .]{2,}$/, message: 'Use letters only' },
+  { key: 'location', label: 'Location', placeholder: 'e.g. Pune', maxLength: 50, test: /^.{2,}$/, message: 'Enter at least 2 characters' },
+  { key: 'workSchedule', label: 'Work Schedule', placeholder: 'e.g. Mon-Fri 10 AM-7 PM', maxLength: 50, test: /^.{2,}$/, message: 'Enter at least 2 characters' },
+  { key: 'probationPeriod', label: 'Probation Period', placeholder: 'e.g. 6 months', maxLength: 30, test: /^.{2,}$/, message: 'Enter at least 2 characters' },
+  { key: 'noticePeriod', label: 'Notice Period', placeholder: 'e.g. 30 days', maxLength: 30, test: /^.{2,}$/, message: 'Enter at least 2 characters' },
+  { key: 'bankName', label: 'Bank Name', placeholder: 'e.g. HDFC Bank', maxLength: 50, test: /^[A-Za-z .&]{2,}$/, message: 'Use letters only', heading: 'Bank Details' },
+  { key: 'accountHolderName', label: 'Account Holder', placeholder: 'Name as in bank', maxLength: 50, test: /^[A-Za-z .]{2,}$/, message: 'Use letters only' },
+  { key: 'accountNo', label: 'Account No.', placeholder: '9–18 digits', maxLength: 18, test: /^\d{9,18}$/, message: 'Enter 9–18 digits' },
+  { key: 'ifscCode', label: 'IFSC Code', placeholder: 'e.g. HDFC0000001', maxLength: 11, test: /^[A-Z]{4}0[A-Z0-9]{6}$/, message: 'Enter a valid IFSC (e.g. HDFC0000001)', upper: true },
+  { key: 'panNumber', label: 'PAN', placeholder: 'ABCDE1234F', maxLength: 10, test: /^[A-Z]{5}[0-9]{4}[A-Z]$/, message: 'Enter a valid PAN (e.g. ABCDE1234F)', upper: true },
+];
 
 export default function EmployeeEmploymentEditPage() {
   const router = useRouter();
@@ -15,13 +36,14 @@ export default function EmployeeEmploymentEditPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [employmentData, setEmploymentData] = useState<Employment[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FormKey, string>>>({});
 
   const currentEmployment = useMemo(
     () => employmentData.find((emp) => !emp.endDate) || employmentData[0],
     [employmentData]
   );
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<Record<FormKey, string>>({
     bankName: '',
     accountNo: '',
     ifscCode: '',
@@ -73,6 +95,16 @@ export default function EmployeeEmploymentEditPage() {
     try {
       if (!currentEmployment?.id) {
         toast.error('Employment record not found');
+        return;
+      }
+      const errs: Partial<Record<FormKey, string>> = {};
+      for (const f of FIELDS) {
+        const v = form[f.key].trim();
+        if (v && f.test && !f.test.test(v)) errs[f.key] = f.message;
+      }
+      setFieldErrors(errs);
+      if (Object.keys(errs).length) {
+        toast.error('Please fix the highlighted fields');
         return;
       }
       setSaving(true);
@@ -131,93 +163,30 @@ export default function EmployeeEmploymentEditPage() {
           <p className="text-gray-500">No employment record found.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Reporting Manager</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.reportingManager}
-                onChange={(e) => setForm((p) => ({ ...p, reportingManager: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Location</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.location}
-                onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Work Schedule</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.workSchedule}
-                onChange={(e) => setForm((p) => ({ ...p, workSchedule: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Probation Period</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.probationPeriod}
-                onChange={(e) => setForm((p) => ({ ...p, probationPeriod: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Notice Period</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.noticePeriod}
-                onChange={(e) => setForm((p) => ({ ...p, noticePeriod: e.target.value }))}
-              />
-            </div>
-
-            <div className="md:col-span-4">
-              <h2 className="text-lg font-semibold text-gray-800 mt-2">Bank Details</h2>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">Bank Name</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.bankName}
-                onChange={(e) => setForm((p) => ({ ...p, bankName: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Account Holder Name</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.accountHolderName}
-                onChange={(e) => setForm((p) => ({ ...p, accountHolderName: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Account No.</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.accountNo}
-                onChange={(e) => setForm((p) => ({ ...p, accountNo: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">IFSC Code</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.ifscCode}
-                onChange={(e) => setForm((p) => ({ ...p, ifscCode: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">PAN Number</label>
-              <input
-                className="w-full p-2 border rounded-md"
-                value={form.panNumber}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, panNumber: String(e.target.value || '').trim().toUpperCase() }))
-                }
-              />
-            </div>
+            {FIELDS.map((f) => (
+              <Fragment key={f.key}>
+                {f.heading && (
+                  <div className="md:col-span-4">
+                    <h2 className="text-lg font-semibold text-gray-800 mt-2">{f.heading}</h2>
+                  </div>
+                )}
+                <div>
+                <label className="block text-sm font-medium mb-1">{f.label}</label>
+                <input
+                  className="w-full p-2 border rounded-md"
+                  placeholder={f.placeholder}
+                  maxLength={f.maxLength}
+                  value={form[f.key]}
+                  onChange={(e) => {
+                    const v = f.upper ? e.target.value.toUpperCase().trim() : e.target.value;
+                    setForm((p) => ({ ...p, [f.key]: v }));
+                    setFieldErrors((p) => ({ ...p, [f.key]: '' }));
+                  }}
+                />
+                {fieldErrors[f.key] && <p className="mt-1 text-sm text-red-600">{fieldErrors[f.key]}</p>}
+                </div>
+              </Fragment>
+            ))}
           </div>
         )}
       </div>

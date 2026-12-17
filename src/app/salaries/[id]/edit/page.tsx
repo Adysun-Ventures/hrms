@@ -722,7 +722,7 @@ export default function EditSalaryPage() {
             {/* Payable Days - Auto-calculated */}
             <div className=' md:col-span-1'>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Payable Days <span className="text-xs text-gray-500">(Auto-calculated)</span>
+                Payable Days
               </label>
               <input
                 type="number"
@@ -735,7 +735,7 @@ export default function EditSalaryPage() {
                 disabled
                 readOnly
                 className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed"
-                placeholder="Auto-calculated"
+                placeholder="Auto"
               />
               {errors.workDays && (
                 <p className="mt-1 text-sm text-red-600">{errors.workDays.message}</p>
@@ -775,7 +775,7 @@ export default function EditSalaryPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  <span className="text-red-500 mr-1">*</span>Variable Pay
+                  <span className="text-red-500 mr-1">*</span>Variable (₹)
                 </label>
                 <input
                   type="number"
@@ -799,7 +799,7 @@ export default function EditSalaryPage() {
               {/* Fixed Pay */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  <span className="text-red-500 mr-1">*</span>Fixed Pay
+                  <span className="text-red-500 mr-1">*</span>Fixed (₹)
                 </label>
                 <input
                   type="number"
@@ -826,7 +826,7 @@ export default function EditSalaryPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Monthly Fixed (₹)
                 </label>
-                <input
+                <input placeholder="Auto"
                   type="text"
                   value={(Number(fixedPay || 0) / 12).toFixed(2)}
                   readOnly
@@ -838,9 +838,9 @@ export default function EditSalaryPage() {
               {/* Monthly Salary Payable (read-only) */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Monthly Salary Payable (₹)<span className="text-xs text-gray-500">(Auto-calculated)</span>
+                  Monthly Payable (₹)
                 </label>
-                <input
+                <input placeholder="Auto"
                   type="text"
                   value={Number(monthlySalaryPayable || 0).toFixed(2)}
                   readOnly
@@ -863,7 +863,7 @@ export default function EditSalaryPage() {
               {/* Basic */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Basic <span className="text-xs text-gray-500">(Auto-calculated)</span>
+                  Basic (₹)
                 </label>
                 <input
                   type="text"
@@ -887,7 +887,7 @@ export default function EditSalaryPage() {
               {/* HRA */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  HRA <span className="text-xs text-gray-500">(Auto-calculated)</span>
+                  HRA (₹)
                 </label>
                 <input
                   type="text"
@@ -911,7 +911,7 @@ export default function EditSalaryPage() {
               {/* Conveyance Allowance */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Conveyance Allowance <span className="text-xs text-gray-500">(Auto-calculated)</span>
+                  Conveyance (₹)
                 </label>
                 <input
                   type="text"
@@ -961,7 +961,7 @@ export default function EditSalaryPage() {
           <div className="mb-6 p-4 bg-blue-50 rounded-md">
             <div className="flex items-center justify-between">
               <label className="block text-sm font-semibold text-gray-700">
-                Gross Salary (A)
+                Gross Salary (₹)
               </label>
               <span className="text-lg font-bold text-blue-700">
                 ₹{formatINR(grossSalary)}
@@ -1004,7 +1004,7 @@ export default function EditSalaryPage() {
               {/* PF (DEDUCT) */}
               <div className="md:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  PF (DEDUCT) <span className="text-xs text-gray-500">(Auto-calculated)</span>
+                  PF (₹)
                 </label>
                 <input
                   type="text"
@@ -1020,7 +1020,7 @@ export default function EditSalaryPage() {
               {/* PT (DEDUCT) */}
               <div className="md:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  <span className="text-red-500 mr-1">*</span>PT (DEDUCT) 
+                  <span className="text-red-500 mr-1">*</span>PT (₹) 
                 </label>
                 <input
                   type="number"
@@ -1069,7 +1069,7 @@ export default function EditSalaryPage() {
             <div className="md:col-span-2 p-4 bg-red-50 rounded-md">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-semibold text-gray-700">
-                  Total Deduction (B)
+                  Total Deduction (₹)
                 </label>
                 <span className="text-lg font-bold text-red-700">
                   ₹{totalDeduction.toFixed(2)}
@@ -1084,7 +1084,7 @@ export default function EditSalaryPage() {
             <div className="md:col-span-2 p-4 bg-green-50 rounded-md">
               <div className="flex items-center justify-between">
                 <label className="block text-sm font-semibold text-gray-700">
-                  Net Salary (InHand) (C=A-B)
+                  Net Salary (₹)
                 </label>
                 <span className="text-lg font-bold text-green-700">
                   ₹{formatINR(netSalary)}

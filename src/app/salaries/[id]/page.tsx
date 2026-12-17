@@ -476,30 +476,30 @@ export default function SalaryViewPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-3">Salary Components (Auto-calculated)</h3>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-3">Salary Components</h3>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(basic)}</p>
-                        <p className="text-sm text-gray-500">Basic (Auto-calculated)</p>
+                        <p className="text-sm text-gray-500">Basic (₹)</p>
                       </div>
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(hra)}</p>
-                        <p className="text-sm text-gray-500">HRA (Auto-calculated)</p>
+                        <p className="text-sm text-gray-500">HRA (₹)</p>
                       </div>
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(conveyance)}</p>
-                        <p className="text-sm text-gray-500">Conveyance Allowance (Auto-calculated)</p>
+                        <p className="text-sm text-gray-500">Conveyance (₹)</p>
                       </div>
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(otherAllowance)}</p>
-                        <p className="text-sm text-gray-500">Other Allowance</p>
+                        <p className="text-sm text-gray-500">Other Allowance (₹)</p>
                       </div>
                     </div>
                   </div>
 
                   <div>
                     <p className="text-lg font-medium text-gray-900">{formatAmount(grossSalary)}</p>
-                    <p className="text-sm text-gray-500">Gross Salary (A)</p>
+                    <p className="text-sm text-gray-500">Gross Salary (₹)</p>
                   </div>
 
                   <div>
@@ -507,15 +507,15 @@ export default function SalaryViewPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(pfDeduct)}</p>
-                        <p className="text-sm text-gray-500">PF (DEDUCT)</p>
+                        <p className="text-sm text-gray-500">PF (₹)</p>
                       </div>
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(ptDeduct)}</p>
-                        <p className="text-sm text-gray-500">PT (DEDUCT)</p>
+                        <p className="text-sm text-gray-500">PT (₹)</p>
                       </div>
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(leavesDeductAmt)}</p>
-                        <p className="text-sm text-gray-500">Leaves Deduct Amt</p>
+                        <p className="text-sm text-gray-500">Leave Deduction (₹)</p>
                       </div>
                       <div>
                         <p className="text-lg font-medium text-gray-900">{formatAmount(otherDeduction)}</p>
@@ -531,7 +531,7 @@ export default function SalaryViewPage() {
 
                   <div>
                     <p className="text-lg font-medium text-gray-900">{formatAmount(netSalary)}</p>
-                    <p className="text-sm text-gray-500">Net Salary (InHand) (C=A-B)</p>
+                    <p className="text-sm text-gray-500">Net Salary (₹)</p>
                   </div>
                 </div>
               );

@@ -1,5 +1,7 @@
 
 import { useState, useEffect } from 'react';
+import FieldError from '@/components/ui/FieldError';
+import { V } from '@/utils/validation';
 import { useRouter } from '@/lib/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { FaBroom } from 'react-icons/fa6';
@@ -443,11 +445,11 @@ export default function EditEmployeeProfilePage() {
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        <span className="text-red-500">*</span> Name <span className="text-red-500">First Name &nbsp;&nbsp;&nbsp;&nbsp; Middle Name &nbsp;&nbsp;&nbsp;&nbsp; Last Name</span>
+                                        <span className="text-red-500">*</span> Full Name
                                 </label>
                                 <input
                                     type="text"
-                                        placeholder="Enter full name"
+                                        placeholder="First Middle Last"
                                         {...register('name', {
                                             required: 'Name is required',
                                             minLength: { value: 2, message: 'Name must be at least 2 characters' },
@@ -491,7 +493,7 @@ export default function EditEmployeeProfilePage() {
                                             value={field.value}
                                             onChange={field.onChange}
                                             max="2025-12-31"
-                                            placeholder="Select date of birth"
+                                            placeholder="DD/MM/YYYY"
                                             className="px-3 py-2"
                                         />
                                     )}
@@ -521,7 +523,7 @@ export default function EditEmployeeProfilePage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Home Town</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter home town"
+                                        placeholder="e.g. Pune"
                                         {...register('homeTown', {
                                             maxLength: { value: 50, message: 'Home town cannot exceed 50 characters' }
                                         })}
@@ -554,7 +556,7 @@ export default function EditEmployeeProfilePage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Mobile No.
                                     </label>
-                                    <input
+                                    <input placeholder="10-digit mobile"
                                         type="tel"
                                         readOnly
                                         disabled
@@ -566,11 +568,11 @@ export default function EditEmployeeProfilePage() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        <span className="text-red-500 mr-1">*</span> Email ID
+                                        <span className="text-red-500 mr-1">*</span> Email
                                     </label>
                                     <input
                                         type="email"
-                                        placeholder="Enter email address"
+                                        placeholder="name@example.com"
                                         {...register('email', {
                                             required: 'Email is required',
                                             pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email address' }
@@ -590,7 +592,7 @@ export default function EditEmployeeProfilePage() {
                                         <span className="text-red-500 mr-1">*</span> Current Address
                                     </label>
                                     <textarea
-                                        placeholder="Enter current address"
+                                        placeholder="House, street, city"
                                         {...register('currentAddress', { required: 'Current address is required' })}
                                         rows={2}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -609,11 +611,11 @@ export default function EditEmployeeProfilePage() {
                                                 onChange={handleSameAsCurrentChange}
                                                 className="h-4 w-4 text-blue-600 border-gray-300 rounded mr-2"
                                             />
-                                            Same as Current Address
+                                            Same as current
                                         </label>
                                     </div>
                                     <textarea
-                                        placeholder="Enter permanent address"
+                                        placeholder="House, street, city"
                                         {...register('permanentAddress', { required: 'Permanent address is required' })}
                                         rows={2}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black disabled:bg-gray-100 disabled:text-gray-500"
@@ -640,11 +642,11 @@ export default function EditEmployeeProfilePage() {
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Aadhar Card
+                                        Aadhaar No.
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Enter 12-digit Aadhar number"
+                                        placeholder="12-digit Aadhaar"
                                         {...register('aadharCard', {
                                             pattern: { value: /^\d{12}$/, message: 'Please enter a valid 12-digit Aadhar number' }
                                         })}
@@ -658,18 +660,19 @@ export default function EditEmployeeProfilePage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Driving License</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter driving license number"
-                                        {...register('drivingLicense')}
+                                        placeholder="e.g. MH1220110012345"
+                                        {...register('drivingLicense', V.drivingLicense)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="drivingLicense" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        PAN Card
+                                        PAN
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Enter PAN number"
+                                        placeholder="ABCDE1234F"
                                         {...register('panCard', {
                                             setValueAs: (value) => String(value || '').trim().toUpperCase(),
                                             pattern: { value: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/, message: 'Please enter a valid PAN number (e.g., ABCDE1234F)' }
@@ -686,10 +689,11 @@ export default function EditEmployeeProfilePage() {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Enter voter ID number"
-                                        {...register('voterID')}
+                                        placeholder="e.g. ABC1234567"
+                                        {...register('voterID', V.voterID)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="voterID" />
                                 </div>
                             </div>
                         </div>
@@ -716,19 +720,21 @@ export default function EditEmployeeProfilePage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Degree</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter degree name"
-                                        {...register('graduation.degree')}
+                                        placeholder="e.g. B.Tech"
+                                        {...register('graduation.degree', V.text100)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="graduation.degree" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Branch</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter specialization"
-                                        {...register('graduation.branch')}
+                                        placeholder="e.g. Computer"
+                                        {...register('graduation.branch', V.text100)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="graduation.branch" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Month</label>
@@ -769,37 +775,41 @@ export default function EditEmployeeProfilePage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">College Name</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter college name"
-                                        {...register('graduation.collegeName')}
+                                        placeholder="College name"
+                                        {...register('graduation.collegeName', V.text100)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="graduation.collegeName" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">University Name</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter university name"
-                                        {...register('graduation.universityName')}
+                                        placeholder="University name"
+                                        {...register('graduation.universityName', V.text100)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="graduation.universityName" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Marks</label>
                                     <input
                                         type="text"
-                                        placeholder="CGPA or Percentage"
-                                        {...register('graduation.marks')}
+                                        placeholder="e.g. 8.5 or 75%"
+                                        {...register('graduation.marks', V.marks)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="graduation.marks" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Grade</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter grade"
-                                        {...register('graduation.grade')}
+                                        placeholder="e.g. A+"
+                                        {...register('graduation.grade', V.grade)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="graduation.grade" />
                                 </div>
                             </div>
                         </div>
@@ -877,10 +887,11 @@ export default function EditEmployeeProfilePage() {
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Branch</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter stream"
-                                                    {...register(`secondaryEducation.${index}.twelthData.branch`)}
+                                                    placeholder="e.g. Science"
+                                                    {...register(`secondaryEducation.${index}.twelthData.branch`, V.text100)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.branch`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Month</label>
@@ -921,37 +932,41 @@ export default function EditEmployeeProfilePage() {
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">School Name</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter school name"
-                                                    {...register(`secondaryEducation.${index}.twelthData.schoolName`)}
+                                                    placeholder="School name"
+                                                    {...register(`secondaryEducation.${index}.twelthData.schoolName`, V.text100)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.schoolName`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Board</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter board name"
-                                                    {...register(`secondaryEducation.${index}.twelthData.board`)}
+                                                    placeholder="e.g. CBSE"
+                                                    {...register(`secondaryEducation.${index}.twelthData.board`, V.text50)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.board`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Marks</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter percentage"
-                                                    {...register(`secondaryEducation.${index}.twelthData.marks`)}
+                                                    placeholder="e.g. 75%"
+                                                    {...register(`secondaryEducation.${index}.twelthData.marks`, V.marks)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.marks`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Grade</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter grade"
-                                                    {...register(`secondaryEducation.${index}.twelthData.grade`)}
+                                                    placeholder="e.g. A+"
+                                                    {...register(`secondaryEducation.${index}.twelthData.grade`, V.grade)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.twelthData.grade`} />
                                             </div>
                                         </div>
                                     )}
@@ -962,19 +977,21 @@ export default function EditEmployeeProfilePage() {
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Diploma Name</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter diploma name"
-                                                    {...register(`secondaryEducation.${index}.diplomaData.name`)}
+                                                    placeholder="e.g. Diploma in IT"
+                                                    {...register(`secondaryEducation.${index}.diplomaData.name`, V.text100)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.name`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Branch</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter specialization/branch"
-                                                    {...register(`secondaryEducation.${index}.diplomaData.branch`)}
+                                                    placeholder="e.g. Mechanical"
+                                                    {...register(`secondaryEducation.${index}.diplomaData.branch`, V.text100)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.branch`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Month</label>
@@ -1015,37 +1032,41 @@ export default function EditEmployeeProfilePage() {
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">College Name</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter college/institution name"
-                                                    {...register(`secondaryEducation.${index}.diplomaData.collegeName`)}
+                                                    placeholder="College name"
+                                                    {...register(`secondaryEducation.${index}.diplomaData.collegeName`, V.text100)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.collegeName`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Institute</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter institute name"
-                                                    {...register(`secondaryEducation.${index}.diplomaData.institute`)}
+                                                    placeholder="Institute name"
+                                                    {...register(`secondaryEducation.${index}.diplomaData.institute`, V.text100)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.institute`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Marks</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Percentage"
-                                                    {...register(`secondaryEducation.${index}.diplomaData.marks`)}
+                                                    placeholder="e.g. 75%"
+                                                    {...register(`secondaryEducation.${index}.diplomaData.marks`, V.marks)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.marks`} />
                                             </div>
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Grade</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter grade"
-                                                    {...register(`secondaryEducation.${index}.diplomaData.grade`)}
+                                                    placeholder="e.g. A+"
+                                                    {...register(`secondaryEducation.${index}.diplomaData.grade`, V.grade)}
                                                     className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                                 />
+<FieldError errors={errors} name={`secondaryEducation.${index}.diplomaData.grade`} />
                                             </div>
                                         </div>
                                     )}
@@ -1109,46 +1130,51 @@ export default function EditEmployeeProfilePage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">School Name</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter school name"
-                                        {...register('tenthStandard.schoolName')}
+                                        placeholder="School name"
+                                        {...register('tenthStandard.schoolName', V.text100)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="tenthStandard.schoolName" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Board</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter board name"
-                                        {...register('tenthStandard.board')}
+                                        placeholder="e.g. CBSE"
+                                        {...register('tenthStandard.board', V.text50)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="tenthStandard.board" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Marks</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter percentage"
-                                        {...register('tenthStandard.marks')}
+                                        placeholder="e.g. 75%"
+                                        {...register('tenthStandard.marks', V.marks)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="tenthStandard.marks" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Grade</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter grade"
-                                        {...register('tenthStandard.grade')}
+                                        placeholder="e.g. A+"
+                                        {...register('tenthStandard.grade', V.grade)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="tenthStandard.grade" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Medium</label>
                                     <input
                                         type="text"
-                                        placeholder="Enter medium"
-                                        {...register('tenthStandard.medium')}
+                                        placeholder="e.g. English"
+                                        {...register('tenthStandard.medium', V.letters)}
                                         className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                                     />
+<FieldError errors={errors} name="tenthStandard.medium" />
                                 </div>
                             </div>
                         </div>
@@ -1165,7 +1191,7 @@ export default function EditEmployeeProfilePage() {
                   <input
                     type="text"
                    defaultValue={employmentData?.[0]?.bankName || ''}
-                    placeholder="Enter bank name"
+                    placeholder="e.g. HDFC Bank"
                     {...employmentRegister('bankName', {
                       required: 'Bank name is required'
                     })}
@@ -1183,7 +1209,7 @@ export default function EditEmployeeProfilePage() {
                   <input
                     type="text"
                     defaultValue={employmentData?.[0]?.accountNo || ''}
-                    placeholder="Enter account number"
+                    placeholder="9–18 digits"
                     {...employmentRegister('accountNo', {
                       required: 'Account number is required',
                       pattern: {
@@ -1205,7 +1231,7 @@ export default function EditEmployeeProfilePage() {
                   <input
                     type="text"
                     defaultValue={employmentData?.[0]?.ifscCode || ''}
-                    placeholder="e.g., HDFC0000001 (11 characters)"
+                    placeholder="e.g. HDFC0000001"
                     maxLength={11}
                     {...employmentRegister('ifscCode', {
                       required: 'IFSC code is required',
@@ -1225,12 +1251,12 @@ export default function EditEmployeeProfilePage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    <span className="text-red-500 mr-1">*</span> Pan Card No.
+                    <span className="text-red-500 mr-1">*</span> PAN
                   </label>
                   <input
                     type="text"
                     
-                    placeholder="Enter PAN number"
+                    placeholder="ABCDE1234F"
                     {...employmentRegister('panNumber', {
                       required: 'PAN number is required',
                       pattern: {

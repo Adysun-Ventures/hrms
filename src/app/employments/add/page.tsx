@@ -1,5 +1,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import FieldError from '@/components/ui/FieldError';
+import { V } from '@/utils/validation';
 import { useRouter, useSearchParams } from '@/lib/navigation';
 import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -1022,7 +1024,7 @@ export default function AddEmploymentPage() {
                         value={preSelectedEmployee?.name || ''}
                         readOnly
                         disabled
-                        placeholder="Employee is pre-selected"
+                        placeholder="Pre-selected"
                         className="w-full p-2 border rounded-md bg-gray-100 text-gray-700 cursor-not-allowed"
                       />
                       <input
@@ -1105,7 +1107,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Where Were You Employed?
+                      Office
                     </label>
                     <select
                       {...register('whereWereYouEmploid')}
@@ -1157,16 +1159,16 @@ export default function AddEmploymentPage() {
                       </div>
                       <div className={showProfessionalReferenceExtraFields ? 'contents' : 'hidden'}>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee Id</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
+                          <input placeholder="Auto-filled"
                             {...register('teamLead.employeeId' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No.</label>
+                          <input placeholder="Auto-filled"
                             {...register('teamLead.mobileNo' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1174,7 +1176,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('teamLead.email' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1182,7 +1184,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('teamLead.designation' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1190,7 +1192,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Place</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('teamLead.location' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1222,16 +1224,16 @@ export default function AddEmploymentPage() {
                       </div>
                       <div className={showProfessionalReferenceExtraFields ? 'contents' : 'hidden'}>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee Id</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
+                          <input placeholder="Auto-filled"
                             {...register('colleague1.employeeId' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No.</label>
+                          <input placeholder="Auto-filled"
                             {...register('colleague1.mobileNo' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1239,7 +1241,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('colleague1.email' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1247,7 +1249,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('colleague1.designation' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1255,7 +1257,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Place</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('colleague1.location' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1287,16 +1289,16 @@ export default function AddEmploymentPage() {
                       </div>
                       <div className={showProfessionalReferenceExtraFields ? 'contents' : 'hidden'}>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee Id</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
+                          <input placeholder="Auto-filled"
                             {...register('colleague3.employeeId' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No.</label>
+                          <input placeholder="Auto-filled"
                             {...register('colleague3.mobileNo' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1304,7 +1306,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('colleague3.email' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1312,7 +1314,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('colleague3.designation' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1320,7 +1322,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Place</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('colleague3.location' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1354,16 +1356,16 @@ export default function AddEmploymentPage() {
                       </div>
                       <div className={showProfessionalReferenceExtraFields ? 'contents' : 'hidden'}>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee Id</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
+                          <input placeholder="Auto-filled"
                             {...register('reportingManagerRef.employeeId' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No</label>
-                          <input
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Mobile No.</label>
+                          <input placeholder="Auto-filled"
                             {...register('reportingManagerRef.mobileNo' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1371,7 +1373,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('reportingManagerRef.email' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1379,7 +1381,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('reportingManagerRef.designation' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1387,7 +1389,7 @@ export default function AddEmploymentPage() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Place</label>
-                          <input
+                          <input placeholder="Auto-filled"
                             {...register('reportingManagerRef.location' as const)}
                             readOnly
                             className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -1421,7 +1423,7 @@ export default function AddEmploymentPage() {
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
-                        placeholder="E.g., ADV250 (1–999)"
+                        placeholder="e.g. ADV250"
                         {...register('employmentId', {
                           required: 'Employment ID is required',
                           pattern: {
@@ -1526,7 +1528,7 @@ export default function AddEmploymentPage() {
                       name="joiningDateInline"
                       value={watch('joiningDate') || ''}
                       onChange={(value) => setValue('joiningDate', value as any, { shouldValidate: true, shouldDirty: true })}
-                      placeholder="Select joining date"
+                      placeholder="DD/MM/YYYY"
                       className="px-3 py-2"
                     />
                     {errors.joiningDate && (
@@ -1540,12 +1542,13 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="text"
-                      {...register('joiningDesignation', {
+                      {...register('joiningDesignation', { ...V.text100,
                         required: 'Joining Designation is required',
                       })}
-                      placeholder="Enter joining designation"
+                      placeholder="e.g. Software Developer"
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                     />
+<FieldError errors={errors} name="joiningDesignation" />
                   </div>
 
                   <div>
@@ -1555,7 +1558,7 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Joining CTC"
+                      placeholder="e.g. 600000"
                       {...register('joiningCtc', {
                         required: 'Joining CTC is required',
                         min: { value: 0, message: 'Joining CTC must be positive' },
@@ -1575,7 +1578,7 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Joining Variable"
+                      placeholder="0.00"
                       {...register('joiningVariablePay', {
                         required: 'Joining Variable is required',
                         min: { value: 0, message: 'Amount must be positive' },
@@ -1592,7 +1595,7 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Joining Fixed"
+                      placeholder="Auto"
                       {...register('joiningFixedPay', {
                         required: 'Joining Fixed is required',
                         min: { value: 0, message: 'Amount must be positive' },
@@ -1611,7 +1614,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="Monthly Fixed"
+                      placeholder="Auto"
                       value={Number.isFinite(joiningMonthlyFixed) ? joiningMonthlyFixed.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -1624,7 +1627,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="Basic"
+                      placeholder="Auto"
                       value={Number.isFinite(joiningBasic) ? joiningBasic.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -1637,7 +1640,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="HRA"
+                      placeholder="Auto"
                       value={Number.isFinite(joiningHra) ? joiningHra.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -1646,11 +1649,11 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Conveyance Allowance (₹)
+                      Conveyance (₹)
                     </label>
                     <input
                       type="number"
-                      placeholder="Conveyance Allowance"
+                      placeholder="Auto"
                       value={Number.isFinite(joiningConveyance) ? joiningConveyance.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -1664,13 +1667,14 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Other Allowance"
-                      {...register('joiningOtherAllowance', {
+                      placeholder="0.00"
+                      {...register('joiningOtherAllowance', { min: { value: 0, message: 'Cannot be negative' },
                         required: 'Joining Other Allowance is required',
                         valueAsNumber: true,
                       })}
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                     />
+<FieldError errors={errors} name="joiningOtherAllowance" />
                   </div>
 
                   <div>
@@ -1679,7 +1683,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="Gross Salary"
+                      placeholder="Auto"
                       value={Number.isFinite(joiningGrossSalary) ? joiningGrossSalary.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -1689,7 +1693,7 @@ export default function AddEmploymentPage() {
                   {joiningPfIncluded && (
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">PF (₹)</label>
-                      <input
+                      <input placeholder="Auto"
                         type="number"
                         value={Number.isFinite(joiningPf) ? joiningPf.toFixed(2) : ''}
                         readOnly
@@ -1704,7 +1708,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">PT (₹)</label>
-                    <input
+                    <input placeholder="Auto"
                       type="number"
                       value={EMPLOYMENT_PT_DEDUCT.toFixed(2)}
                       readOnly
@@ -1732,7 +1736,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Total Deduction (₹)</label>
-                    <input
+                    <input placeholder="Auto"
                       type="number"
                       value={Number.isFinite(joiningTotalDeduction) ? joiningTotalDeduction.toFixed(2) : ''}
                       readOnly
@@ -1742,7 +1746,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Net Salary (₹)</label>
-                    <input
+                    <input placeholder="Auto"
                       type="number"
                       value={Number.isFinite(joiningNetSalary) ? joiningNetSalary.toFixed(2) : ''}
                       readOnly
@@ -1861,7 +1865,7 @@ export default function AddEmploymentPage() {
                                   name={`increments.${index}.incrementDate`}
                                   value={field.value}
                                   onChange={field.onChange}
-                                  placeholder="Select increment date"
+                                  placeholder="DD/MM/YYYY"
                                   className="px-3 py-2"
                                 />
                               )}
@@ -1872,10 +1876,10 @@ export default function AddEmploymentPage() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                               <span className="text-red-500 mr-1">*</span>
                               {index === 0
-                                ? 'Hike % WRT Joining CTC'
+                                ? 'Hike % (vs Joining)'
                                 : index === 1
-                                  ? 'Hike % WRT Increment 1'
-                                  : 'Hike % WRT Previous Increment'}
+                                  ? 'Hike % (vs Increment 1)'
+                                  : 'Hike % (vs Previous)'}
                             </label>
                             <input
                               type="number"
@@ -1899,7 +1903,7 @@ export default function AddEmploymentPage() {
                                   );
                                 },
                               })}
-                              placeholder="Enter hike %"
+                              placeholder="e.g. 10"
                               className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
                           </div>
@@ -1936,7 +1940,7 @@ export default function AddEmploymentPage() {
                                   }
                                 },
                               })}
-                              placeholder="Increment CTC"
+                              placeholder="e.g. 660000"
                               className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
                           </div>
@@ -1953,7 +1957,7 @@ export default function AddEmploymentPage() {
                                 min: { value: 0, message: 'Amount must be positive' },
                                 valueAsNumber: true,
                               })}
-                              placeholder="Increment Variable"
+                              placeholder="0.00"
                               className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
                           </div>
@@ -1970,7 +1974,7 @@ export default function AddEmploymentPage() {
                                 min: { value: 0, message: 'Amount must be positive' },
                                 valueAsNumber: true,
                               })}
-                              placeholder="Increment Fixed"
+                              placeholder="Auto"
                               value={Number.isFinite(computedIncrementFixed) ? computedIncrementFixed : 0}
                               readOnly
                               disabled
@@ -1980,9 +1984,9 @@ export default function AddEmploymentPage() {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Increment Monthly Fixed (₹)
+                              Monthly Fixed (₹)
                             </label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={Number.isFinite(incrementBreakdown.incrementMonthlyFixed) ? incrementBreakdown.incrementMonthlyFixed.toFixed(2) : ''}
                               readOnly
@@ -1994,7 +1998,7 @@ export default function AddEmploymentPage() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                               Basic (₹)
                             </label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={Number.isFinite(incrementBreakdown.incrementBasic) ? incrementBreakdown.incrementBasic.toFixed(2) : ''}
                               readOnly
@@ -2006,7 +2010,7 @@ export default function AddEmploymentPage() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                               HRA (₹)
                             </label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={Number.isFinite(incrementBreakdown.incrementHra) ? incrementBreakdown.incrementHra.toFixed(2) : ''}
                               readOnly
@@ -2016,9 +2020,9 @@ export default function AddEmploymentPage() {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Conveyance Allowance (₹)
+                              Conveyance (₹)
                             </label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={Number.isFinite(incrementBreakdown.incrementConveyance) ? incrementBreakdown.incrementConveyance.toFixed(2) : ''}
                               readOnly
@@ -2030,22 +2034,23 @@ export default function AddEmploymentPage() {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                               <span className="text-red-500 mr-1">*</span> Other Allowance (₹)
                             </label>
-                            <input
+                            <input placeholder="0.00"
                               type="number"
                               step="0.01"
-                              {...register(`increments.${index}.incrementOtherAllowance` as any, {
+                              {...register(`increments.${index}.incrementOtherAllowance` as any, { min: { value: 0, message: 'Cannot be negative' },
                                 required: 'Increment Other Allowance is required',
                                 valueAsNumber: true,
                               })}
                               className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
+<FieldError errors={errors} name={`increments.${index}.incrementOtherAllowance`} />
                           </div>
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                               Gross Salary (₹)
                             </label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={Number.isFinite(incrementBreakdown.incrementGross) ? incrementBreakdown.incrementGross.toFixed(2) : ''}
                               readOnly
@@ -2056,7 +2061,7 @@ export default function AddEmploymentPage() {
                           {incrementBreakdown.incrementPfIncluded && (
                             <div>
                               <label className="block text-sm font-medium text-gray-700 mb-1">PF (₹)</label>
-                              <input
+                              <input placeholder="Auto"
                                 type="number"
                                 value={Number.isFinite(incrementBreakdown.incrementPf) ? incrementBreakdown.incrementPf.toFixed(2) : ''}
                                 readOnly
@@ -2071,7 +2076,7 @@ export default function AddEmploymentPage() {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">PT (₹)</label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={EMPLOYMENT_PT_DEDUCT.toFixed(2)}
                               readOnly
@@ -2096,7 +2101,7 @@ export default function AddEmploymentPage() {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Total Deduction (₹)</label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={
                                 Number.isFinite(incrementBreakdown.incrementTotalDeduction)
@@ -2110,7 +2115,7 @@ export default function AddEmploymentPage() {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Net Salary (₹)</label>
-                            <input
+                            <input placeholder="Auto"
                               type="number"
                               value={
                                 Number.isFinite(incrementBreakdown.incrementNetSalary)
@@ -2128,12 +2133,13 @@ export default function AddEmploymentPage() {
                             </label>
                             <input
                               type="text"
-                              {...register(`increments.${index}.previousDesignation` as const, {
+                              {...register(`increments.${index}.previousDesignation` as const, { ...V.text100,
                                 required: 'Old Designation is required',
                               })}
-                              placeholder="E.g., Software Developer"
+                              placeholder="e.g. Software Developer"
                               className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
+<FieldError errors={errors} name={`increments.${index}.previousDesignation`} />
                           </div>
 
                           <div>
@@ -2142,12 +2148,13 @@ export default function AddEmploymentPage() {
                             </label>
                             <input
                               type="text"
-                              {...register(`increments.${index}.newDesignation` as const, {
+                              {...register(`increments.${index}.newDesignation` as const, { ...V.text100,
                                 required: 'New Designation is required',
                               })}
-                              placeholder="E.g., Senior Software Developer"
+                              placeholder="e.g. Senior Developer"
                               className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
+<FieldError errors={errors} name={`increments.${index}.newDesignation`} />
                           </div>
                         </div>
                       </div>
@@ -2264,7 +2271,7 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Current CTC"
+                      placeholder="e.g. 600000"
                       {...register('salary', {
                         required: 'Current CTC is required',
                         min: { value: 0, message: 'Current CTC must be positive' },
@@ -2284,7 +2291,7 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Variable"
+                      placeholder="0.00"
                       {...register('currentVariablePay', {
                         required: 'Current Variable is required',
                         min: { value: 0, message: 'Amount must be positive' },
@@ -2301,7 +2308,7 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Fixed"
+                      placeholder="Auto"
                       {...register('currentFixedPay', {
                         required: 'Current Fixed is required',
                         min: { value: 0, message: 'Amount must be positive' },
@@ -2320,7 +2327,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="Monthly Fixed"
+                      placeholder="Auto"
                       value={Number.isFinite(currentMonthlyFixed) ? currentMonthlyFixed.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -2333,7 +2340,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="Basic"
+                      placeholder="Auto"
                       value={Number.isFinite(currentBasic) ? currentBasic.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -2346,7 +2353,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="HRA"
+                      placeholder="Auto"
                       value={Number.isFinite(currentHra) ? currentHra.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -2355,11 +2362,11 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Conveyance Allowance (₹)
+                      Conveyance (₹)
                     </label>
                     <input
                       type="number"
-                      placeholder="Conveyance Allowance"
+                      placeholder="Auto"
                       value={Number.isFinite(currentConveyance) ? currentConveyance.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -2373,13 +2380,14 @@ export default function AddEmploymentPage() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Other Allowance"
-                      {...register('currentOtherAllowance', {
+                      placeholder="0.00"
+                      {...register('currentOtherAllowance', { min: { value: 0, message: 'Cannot be negative' },
                         required: 'Current Other Allowance is required',
                         valueAsNumber: true,
                       })}
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                     />
+<FieldError errors={errors} name="currentOtherAllowance" />
                   </div>
 
                   <div>
@@ -2388,7 +2396,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="number"
-                      placeholder="Gross Salary"
+                      placeholder="Auto"
                       value={Number.isFinite(currentGrossSalary) ? currentGrossSalary.toFixed(2) : ''}
                       readOnly
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black bg-gray-50"
@@ -2398,7 +2406,7 @@ export default function AddEmploymentPage() {
                   {currentPfIncluded && (
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">PF (₹)</label>
-                      <input
+                      <input placeholder="Auto"
                         type="number"
                         value={Number.isFinite(currentPf) ? currentPf.toFixed(2) : ''}
                         readOnly
@@ -2413,7 +2421,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">PT (₹)</label>
-                    <input
+                    <input placeholder="Auto"
                       type="number"
                       value={EMPLOYMENT_PT_DEDUCT.toFixed(2)}
                       readOnly
@@ -2441,7 +2449,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Total Deduction (₹)</label>
-                    <input
+                    <input placeholder="Auto"
                       type="number"
                       value={Number.isFinite(currentTotalDeduction) ? currentTotalDeduction.toFixed(2) : ''}
                       readOnly
@@ -2451,7 +2459,7 @@ export default function AddEmploymentPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Net Salary (₹)</label>
-                    <input
+                    <input placeholder="Auto"
                       type="number"
                       value={Number.isFinite(currentNetSalary) ? currentNetSalary.toFixed(2) : ''}
                       readOnly
@@ -2482,8 +2490,8 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Enter bank name"
-                      {...register('bankName', {
+                      placeholder="e.g. HDFC Bank"
+                      {...register('bankName', { ...V.text50,
                         required: 'Bank name is required'
                       })}
                       className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
@@ -2499,7 +2507,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Enter account number"
+                      placeholder="9–18 digits"
                       {...register('accountNo', {
                         required: 'Account number is required',
                         pattern: {
@@ -2519,7 +2527,7 @@ export default function AddEmploymentPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g., HDFC0000001 (11 characters)"
+                      placeholder="e.g. HDFC0000001"
                       maxLength={11}
                       {...register('ifscCode', {
                         required: 'IFSC code is required',

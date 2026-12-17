@@ -18,6 +18,7 @@ import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
+import { toastError } from '@/lib/errorCode';
 
 
 type EmployeeFormData = Omit<Employee, 'id'>;
@@ -305,7 +306,7 @@ export default function AddEmployeePage() {
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to add employee';
       setError(errorMessage);
-      toast.error(errorMessage, { id: 'add-employee' });
+      toastError('EMP-ADD', error, 'Failed to add employee', 'add-employee');
       setIsSubmitting(false);
     }
   };

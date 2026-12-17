@@ -30,6 +30,7 @@ import {
   monthNumberToShortName,
   type YearMonth,
 } from '@/utils/missingSalaryUtils';
+import { toastError } from '@/lib/errorCode';
 
 
 
@@ -225,14 +226,14 @@ export default function SalariesPage() {
       toast.success('Data refreshed successfully');
     } catch (error) {
       console.error('❌ Error refreshing salaries:', error);
-      toast.error('Failed to refresh data');
+      toastError('SAL-REFRESH', error, 'Failed to refresh data');
     }
   };
 
   // Handle error state
   if (isError && error) {
     console.error('Salary data error:', error);
-    toast.error('Failed to load salary data');
+    toastError('SAL-LOAD', error, 'Failed to load salary data', 'salary-load');
   }
 const handleDownload = async (salary: Salary) => {
   try {
@@ -344,7 +345,7 @@ const handleDownload = async (salary: Salary) => {
 
   } catch (error) {
     console.error(error);
-    toast.error("PDF download failed");
+    toastError('SAL-LIST-PDF', error, 'PDF download failed');
   }
 };
 
@@ -374,7 +375,7 @@ const handleDownload = async (salary: Salary) => {
       toast.success('Salary deleted successfully', { id: 'delete-salary' });
     } catch (error) {
       console.error('Error deleting salary:', error);
-      toast.error('Failed to delete salary', { id: 'delete-salary' });
+      toastError('SAL-DEL', error, 'Failed to delete salary', 'delete-salary');
     }
   };
 
@@ -597,9 +598,7 @@ const handleDownload = async (salary: Salary) => {
         }
       } catch (error: any) {
         console.error('Batch missing salary generation failed:', error);
-        toast.error(error?.message || 'Failed to generate missing salaries.', {
-          id: 'batch-missing-salary',
-        });
+        toastError('SAL-MISSING-GEN', error, 'Failed to generate missing salaries.', 'batch-missing-salary');
       } finally {
         setIsBatchGeneratingMissing(false);
       }
@@ -783,7 +782,7 @@ const handleDownload = async (salary: Salary) => {
       }
     } catch (error: any) {
       console.error('Create missing salaries failed:', error);
-      toast.error(error?.message || 'Failed to create salaries.', { id: 'missing-salary-create' });
+      toastError('SAL-MISSING-ADD', error, 'Failed to create salaries.', 'missing-salary-create');
     } finally {
       setIsGeneratingMissing(false);
     }
@@ -847,7 +846,7 @@ const handleDownload = async (salary: Salary) => {
       setMissingSalaryModalOpen(true);
     } catch (error) {
       console.error('Failed to check missing salaries:', error);
-      toast.error('Failed to check missing salaries');
+      toastError('SAL-MISSING-CHECK', error, 'Failed to check missing salaries');
     } finally {
       setIsCheckingMissingSalaries(false);
     }
@@ -1065,7 +1064,7 @@ const handleDownload = async (salary: Salary) => {
         await refetchAllSalaries();
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Failed to delete selected salaries', { id: 'bulk-delete' });
+      toastError('SAL-BULK-DEL', e, 'Failed to delete selected salaries', 'bulk-delete');
     } finally {
       setIsBulkDeleting(false);
     }

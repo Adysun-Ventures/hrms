@@ -15,6 +15,7 @@ import { formatDateToDayMonYear, formatDateToDayMonYearWithTime } from '@/utils/
 import { useAuth } from '@/context/AuthContext';
 import { getAdminNameById, getEmployeeNameById } from '@/utils/firebaseUtils';
 import { downloadElementAsMultiPagePdf } from '@/utils/employmentViewPdfDownload';
+import { toastError } from '@/lib/errorCode';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
 
@@ -535,7 +536,7 @@ export default function EmploymentViewPage() {
                   } catch (e) {
                     console.error(e);
                     const msg = e instanceof Error ? e.message : 'Failed to download PDF';
-                    toast.error(msg);
+                    toastError('EMPL-PDF', e, 'Failed to download PDF');
                   } finally {
                     setEmploymentFullPagePdfLoading(false);
                   }

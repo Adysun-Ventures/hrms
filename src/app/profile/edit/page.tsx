@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { updateUserProfile, validateProfileData, ProfileUpdateData } from '@/utils/profileUtils';
+import { toastError } from '@/lib/errorCode';
 
 export default function EditProfilePage() {
   const { currentUserData, currentAdmin, currentEmployee } = useAuth();
@@ -115,7 +116,7 @@ export default function EditProfilePage() {
       
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to update profile');
+      toastError('ADMIN-PROFILE-UPD', error, 'Failed to update profile');
     } finally {
       setIsSubmitting(false);
     }

@@ -29,6 +29,7 @@ import {
   parseIsoDateParts,
   type IsoDateParts,
 } from '@/utils/salaryPeriodUtils';
+import { toastError } from '@/lib/errorCode';
 
 // Simplify the Salary interface to only include essential fields
 export interface Salary {
@@ -491,7 +492,7 @@ export default function AddSalaryPage() {
         router.push('/salaries');
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create salary', { id: 'create-salary' });
+      toastError('SAL-ADD', error, 'Failed to create salary', 'create-salary');
     } finally {
       setIsLoading(false);
     }

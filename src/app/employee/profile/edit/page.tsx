@@ -15,6 +15,7 @@ import { Employee, Employment } from '@/types';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
+import { toastError } from '@/lib/errorCode';
 
 
 interface EmploymentFormData extends Omit<Employment, 'id' | 'benefits' | 'relievingCtc'> {
@@ -213,7 +214,7 @@ export default function EditEmployeeProfilePage() {
             setSameAsCurrentAddress(addressesMatch);
                 } catch (error) {
                     console.error('Error fetching employee data:', error);
-                    toast.error('Failed to load employee data');
+                    toastError('ME-PROFILE-LOAD', error, 'Failed to load employee data');
                 }
             }
         };
@@ -348,7 +349,7 @@ export default function EditEmployeeProfilePage() {
         } catch (error) {
             console.error('Error updating profile:', error);
             const errorMessage = error instanceof Error ? error.message : 'Failed to update profile';
-            toast.error(errorMessage, { id: 'updateProfile' });
+            toastError('ME-PROFILE-UPD', error, 'Failed to update profile', 'updateProfile');
             setIsSubmitting(false);
         }
     };

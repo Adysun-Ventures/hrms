@@ -12,6 +12,7 @@ import { offerLetterStyles } from "@/components/pdf/PDFStyles";
 import { ensureDocumentFonts } from "@/components/pdf/documentFont";
 import { Combobox } from "@headlessui/react";
 import { FiX } from "react-icons/fi";
+import { toastError } from '@/lib/errorCode';
 
 ensureDocumentFonts();
 
@@ -333,7 +334,7 @@ export default function ReResignationV2({ variant = "resignation" }) {
         if (selfEmployeeId && list[0]) handleEmployeeChange(list[0]);
       } catch (e) {
         console.error(e);
-        toast.error("Failed to load employees");
+        toastError('DOC-RESIGN-LOAD', e, 'Failed to load employees');
       }
     };
     load();
@@ -463,7 +464,7 @@ export default function ReResignationV2({ variant = "resignation" }) {
       if (resignMinusOne) setSentMailDate(resignMinusOne);
     } catch (e) {
       console.error(e);
-      toast.error("Failed to load employment details");
+      toastError('DOC-RESIGN-EMPL', e, 'Failed to load employment details');
     }
   };
 

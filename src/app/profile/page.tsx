@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
 import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
+import { toastError } from '@/lib/errorCode';
 
 export default function ProfilePage() {
   const { currentUserData, currentAdmin, currentEmployee, logout } = useAuth();
@@ -35,7 +36,7 @@ export default function ProfilePage() {
       router.push('/login');
     } catch (error) {
       console.error('Error logging out:', error);
-      toast.error('Failed to log out');
+      toastError('LOGOUT', error, 'Failed to log out');
     } finally {
       setIsLoggingOut(false);
     }

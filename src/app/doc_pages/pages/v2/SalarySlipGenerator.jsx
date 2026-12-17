@@ -6,13 +6,14 @@ import { PDFViewer, PDFDownloadLink, Document, Page, Text, View, StyleSheet } fr
 import { fetchDocEmployees, fetchDocEmployments } from '@/utils/document';
 import { CompanyHeader, Watermark } from '@/components/pdf/PDFComponents';
 import { numberToWords } from '@/components/pdf/SalaryUtils';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
 import { BODY_FONT_FAMILY, ensureDocumentFonts } from "@/components/pdf/documentFont";
 import { Combobox } from "@headlessui/react";
 import { useAuth } from "@/context/AuthContext";
 import { formatDateToDayMonYear } from "@/utils/documentUtils";
+import { toastError } from '@/lib/errorCode';
 
 const DEFAULT_COMPANY_NAME = 'Adysun Ventures Pvt. Ltd.';
 ensureDocumentFonts();
@@ -693,7 +694,7 @@ function SalarySlipGeneratorV2() {
       }
     } catch (err) {
       console.error(err);
-      toast.error("Error fetching employees");
+      toastError('DOC-SLIP-LOAD', err, 'Error fetching employees');
     }
   };
 

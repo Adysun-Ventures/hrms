@@ -11,7 +11,7 @@ import TableHeader from '@/components/ui/TableHeader';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { useEmployeeSelfSalariesByEmployee, useSalary } from '@/hooks/useSalaries';
 import { getAdminNameById, getEmployeeNameById, getEmploymentsByEmployee } from '@/utils/firebaseUtils';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import { useSearchParams } from '@/lib/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { pdf } from '@react-pdf/renderer';
@@ -19,6 +19,7 @@ import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firesto
 import { db } from '@/firebase/config';
 import { saveAs } from 'file-saver';
 import { SalarySlipPDF } from '@/app/doc_pages/pages/v2/SalarySlipGenerator';
+import { toastError } from '@/lib/errorCode';
 
 
 
@@ -218,7 +219,7 @@ export default function SalaryViewPage() {
       saveAs(blob, `${firstName}_Salary_Slip_${monthShort}_${(f as any).year}.pdf`);
     } catch (error) {
       console.error('Error generating salary PDF:', error);
-      toast.error('Failed to download salary slip');
+      toastError('SAL-SLIP-PDF', error, 'Failed to download salary slip');
     }
   };
 

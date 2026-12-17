@@ -17,6 +17,7 @@ import {
 } from "@react-pdf/renderer";
 import { BODY_FONT_FAMILY, ensureDocumentFonts } from "@/components/pdf/documentFont";
 import { getEmployeeSalaries } from "@/utils/firebaseUtils";
+import { toastError } from '@/lib/errorCode';
 
 const COMPANY_DATA = {
   name: "ADYSUN VENTURES PVT. LTD.",
@@ -195,7 +196,7 @@ export default function FnfCertificate() {
 
     fetchEmployees().catch((error) => {
       console.error("Error loading FNF data:", error);
-      toast.error("Failed to load employee data");
+      toastError('DOC-FNF-LOAD', error, 'Failed to load employee data');
     });
   }, [selfEmployeeId]);
 

@@ -24,6 +24,7 @@ import {
   buildProfessionalReferencesArray,
 } from '@/utils/professionalReferenceEmployment';
 import { queryKeys } from '@/lib/queryKeys';
+import { toastError } from '@/lib/errorCode';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
 
@@ -1218,7 +1219,7 @@ export default function EditEmploymentPage() {
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to update employment';
       setError(errorMessage);
-      toast.error(errorMessage, { id: 'updateEmployment' });
+      toastError('EMPL-UPD', error, 'Failed to update employment', 'updateEmployment');
       setIsSubmitting(false);
     }
   };

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { getFreeEmploymentIds } from '@/utils/firebaseUtils';
+import { toastError } from '@/lib/errorCode';
 
 const KEY = ['freeEmploymentIds'];
 
@@ -13,8 +14,8 @@ export function useGenNewEmploymentId(onPick: (id: string) => void) {
       if (!next) return toast.error('No unused Employment ID left');
       onPick(next);
       queryClient.setQueryData(KEY, rest);
-    } catch {
-      toast.error('Could not generate Employment ID. Try again.');
+    } catch (e) {
+      toastError('EMPL-ID-GEN', e, 'Could not generate Employment ID. Try again.');
     }
   };
 }

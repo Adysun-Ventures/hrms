@@ -11,6 +11,7 @@ import TableHeader from '@/components/ui/TableHeader';
 import Pagination from '@/components/ui/Pagination';
 import { useEmployments, useDeleteEmployment } from '@/hooks/useEmployments';
 import { useEmployees } from '@/hooks/useEmployees';
+import { toastError } from '@/lib/errorCode';
 
 
 export default function EmploymentsPage() {
@@ -56,7 +57,7 @@ export default function EmploymentsPage() {
       toast.success('Data refreshed successfully');
     } catch (error) {
       console.error('Error refreshing employments:', error);
-      toast.error('Failed to refresh data');
+      toastError('EMPL-REFRESH', error, 'Failed to refresh data');
     }
   };
 
@@ -65,7 +66,7 @@ export default function EmploymentsPage() {
   useEffect(() => {
     if (!isError || !error) return;
     console.error('Employment data error:', error);
-    toast.error('Failed to load employment data');
+    toastError('EMPL-LOAD', error, 'Failed to load employment data');
   }, [isError, error]);
 
   const handleDeleteClick = (id: string) => {
@@ -80,7 +81,7 @@ export default function EmploymentsPage() {
       toast.success('Employment deleted successfully', { id: 'delete-employment' });
     } catch (error) {
       console.error('Error deleting employment:', error);
-      toast.error('Failed to delete employment', { id: 'delete-employment' });
+      toastError('EMPL-DEL', error, 'Failed to delete employment', 'delete-employment');
     }
   };
 

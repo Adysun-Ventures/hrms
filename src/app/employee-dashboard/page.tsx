@@ -3,7 +3,7 @@ import { useRouter } from '@/lib/navigation';
 import { useAuth, withoutSecrets } from '@/context/AuthContext';
 import { FaRupeeSign } from 'react-icons/fa';
 import { FiBriefcase, FiEdit, FiEye, FiInfo, FiPieChart, FiUser, FiUserMinus } from 'react-icons/fi';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { getEmployeeSelf, getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employee, Employment } from '@/types';
@@ -14,6 +14,7 @@ import Link from '@/lib/link';
 import SalaryHeatmap from '@/components/ui/SalaryHeatmap';
 import { Bar, MissingLinks, SECTION_TONE, missingHref, textTone, type Section } from '@/components/ui/CompletionMeter';
 import { EMPLOYMENT_FIELDS, PERSONAL_FIELDS, fieldCompletion, salaryCompletion, type Completion, type Missing } from '@/utils/completion';
+import { toastError } from '@/lib/errorCode';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const monthLabel = (m: number, y: number) =>
@@ -132,7 +133,7 @@ export default function EmployeeDashboardPage() {
         localStorage.setItem('fullEmployeeData', JSON.stringify(withoutSecrets(emp)));
       } catch (error) {
         console.error('Error fetching employee data:', error);
-        toast.error('Failed to load employee data');
+        toastError('ME-DASH-LOAD', error, 'Failed to load employee data');
       } finally {
         setLoading(false);
       }

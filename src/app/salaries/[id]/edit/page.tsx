@@ -24,6 +24,7 @@ import {
   parseIsoDateParts,
   type IsoDateParts,
 } from '@/utils/salaryPeriodUtils';
+import { toastError } from '@/lib/errorCode';
 
 // Simplify the SalaryFormData type
 type SalaryFormData = {
@@ -463,7 +464,7 @@ export default function EditSalaryPage() {
         router.push(employeeId ? `/salaries?employeeId=${employeeId}` : `/salaries/${id}`);
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update salary', { id: 'update-salary' });
+      toastError('SAL-UPD', error, 'Failed to update salary', 'update-salary');
       setIsSubmitting(false);
     }
   };

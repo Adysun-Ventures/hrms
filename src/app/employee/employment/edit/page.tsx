@@ -7,6 +7,7 @@ import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { getEmployeeSelfEmployment, updateEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employment } from '@/types';
+import { toastError } from '@/lib/errorCode';
 
 type FormKey =
   | 'bankName' | 'accountNo' | 'ifscCode' | 'accountHolderName' | 'panNumber'
@@ -65,7 +66,7 @@ export default function EmployeeEmploymentEditPage() {
         setEmploymentData(employments);
       } catch (e) {
         console.error(e);
-        toast.error('Failed to load employment information');
+        toastError('ME-EMPL-EDIT-LOAD', e, 'Failed to load employment information');
       } finally {
         setLoading(false);
       }
@@ -117,7 +118,7 @@ export default function EmployeeEmploymentEditPage() {
       router.push('/employee/employment');
     } catch (e) {
       console.error(e);
-      toast.error(e instanceof Error ? e.message : 'Failed to update employment');
+      toastError('ME-EMPL-UPD', e, 'Failed to update employment');
     } finally {
       setSaving(false);
     }

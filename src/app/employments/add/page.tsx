@@ -31,6 +31,7 @@ import {
   EMPLOYMENT_ID_NUMBER_MAX,
   EMPLOYMENT_ID_NUMBER_MIN,
 } from '@/constants/employmentJobOptions';
+import { toastError } from '@/lib/errorCode';
 
 const EMPLOYMENT_PT_DEDUCT = 200;
 
@@ -918,7 +919,7 @@ export default function AddEmploymentPage() {
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to add employment';
       setError(errorMessage);
-      toast.error(errorMessage, { id: 'add-employment' });
+      toastError('EMPL-ADD', error, 'Failed to add employment', 'add-employment');
       setIsSubmitting(false);
     }
   };

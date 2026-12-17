@@ -14,6 +14,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
+import { toastError } from '@/lib/errorCode';
 
 
 
@@ -288,7 +289,7 @@ export default function EditEmployeePage() {
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to update employee';
       setError(errorMessage);
-      toast.error(errorMessage, { id: 'updateEmployee' });
+      toastError('EMP-UPD', error, 'Failed to update employee', 'updateEmployee');
       setIsSubmitting(false);
     }
   };

@@ -14,6 +14,7 @@ import Pagination from '@/components/ui/Pagination';
 import Link from '@/lib/link';
 import { Bar, SECTION_TONE } from '@/components/ui/CompletionMeter';
 import { EMPLOYMENT_FIELDS, PERSONAL_FIELDS, fieldCompletion, salaryCompletion, type Completion } from '@/utils/completion';
+import { toastError } from '@/lib/errorCode';
 
 
 
@@ -311,7 +312,7 @@ export default function EmployeesPage() {
       toast.success('Data refreshed successfully');
     } catch (error) {
       console.error('Error refreshing employees:', error);
-      toast.error('Failed to refresh data');
+      toastError('EMP-REFRESH', error, 'Failed to refresh data');
     }
   };
 
@@ -335,7 +336,7 @@ export default function EmployeesPage() {
       toast.success('Employee deleted successfully', { id: 'delete-employee' });
     } catch (error) {
       console.error('Error deleting employee:', error);
-      toast.error('Failed to delete employee', { id: 'delete-employee' });
+      toastError('EMP-DEL', error, 'Failed to delete employee', 'delete-employee');
     }
   };
 
@@ -346,7 +347,7 @@ export default function EmployeesPage() {
       toast.success(`Status set to ${nextStatus}`, { id: `status-${employeeId}` });
     } catch (error) {
       console.error('Error updating employee status:', error);
-      toast.error('Failed to update status', { id: `status-${employeeId}` });
+      toastError('EMP-STATUS', error, 'Failed to update status', `status-${employeeId}`);
     }
   };
 

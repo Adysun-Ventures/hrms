@@ -6,7 +6,8 @@ import TableHeader from '@/components/ui/TableHeader';
 import { FiRefreshCw } from 'react-icons/fi';
 import { getEmployee, getEmployeeLoginLogs } from '@/utils/firebaseUtils';
 import { formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
+import { toastError } from '@/lib/errorCode';
 
 
 type LoginLogRow = {
@@ -58,7 +59,7 @@ export default function EmployeeLoginLogsPage() {
         setEmployeeName(employee?.name || 'Employee');
         setRows((logs || []) as LoginLogRow[]);
       } catch (error: any) {
-        toast.error(error?.message || 'Failed to load login logs');
+        toastError('EMP-LOGS-LOAD', error, 'Failed to load login logs');
       } finally {
         setLoading(false);
       }

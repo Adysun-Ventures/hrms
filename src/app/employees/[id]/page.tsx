@@ -17,6 +17,7 @@ import TableHeader from '@/components/ui/TableHeader';
 import { useQueryClient } from '@tanstack/react-query';
 import { db } from '@/firebase/config';
 import { collection, getDocs, query, where } from 'firebase/firestore';
+import { toastError } from '@/lib/errorCode';
 
 
 
@@ -153,7 +154,7 @@ export default function EmployeeViewPage() {
       router.push('/employees');
     } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to delete employee';
-      toast.error(errorMessage, { id: 'delete-employee' });
+      toastError('EMP-VIEW-DEL', error, 'Failed to delete employee', 'delete-employee');
     }
   };
 

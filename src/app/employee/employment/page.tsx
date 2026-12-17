@@ -1,11 +1,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employment } from '@/types';
+import { toastError } from '@/lib/errorCode';
 
 export default function EmployeeEmploymentPage() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function EmployeeEmploymentPage() {
         setEmploymentData(employments);
       } catch (e) {
         console.error(e);
-        toast.error('Failed to load employment information');
+        toastError('ME-EMPL-LOAD', e, 'Failed to load employment information');
       } finally {
         setLoading(false);
       }

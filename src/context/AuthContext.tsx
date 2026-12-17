@@ -3,8 +3,6 @@ import { createContext, useContext, useEffect, useState, ReactNode, useRef } fro
 import { signOut, onAuthStateChanged, signInWithCustomToken, User } from 'firebase/auth';
 import { auth, db } from '../firebase/config';
 import {
-  createAdminSession,
-  createLoginLog,
   closeLoginLog,
   touchLoginLog,
 } from '../utils/firebaseUtils';
@@ -278,34 +276,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       // Password is checked on the server; it answers with a Firebase custom token whose
       // claims (role, employeeId) are what firestore.rules enforce.
+      // The server also writes the login log (and admin session), so login needs no Firestore round trips here.
+      const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: phoneNumber, password }),
+        body: JSON.stringify({
+          phone: phoneNumber,
+          password,
+          deviceType: getDeviceType(ua),
+          browserNameVersion: getBrowserNameVersion(ua),
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.error || 'Invalid mobile number or password.');
       await signInWithCustomToken(auth, json.token);
       const userData = json.user;
 
-      const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-      const logMeta = {
-        ipAddress: json.network?.ipAddress || '-',
-        city: json.network?.city || '-',
-        userAgent: ua || '-',
-        deviceType: getDeviceType(ua),
-        browserNameVersion: getBrowserNameVersion(ua),
-      };
-
       if (userData.userType === 'admin') {
-        const sessionId = await createAdminSession(userData.id, userData);
-        const adminLogId = await createLoginLog({
-          userId: userData.id,
-          userType: 'admin',
-          userName: userData.name,
-          sessionId,
-          ...logMeta,
-        });
+        const sessionId = json.sessionId;
+        const adminLogId = json.loginLogId;
 
         const safeAdmin = withoutSecrets(userData);
         localStorage.setItem('adminSessionId', sessionId);
@@ -327,17 +317,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem('employeeSessionId', userData.id);
       localStorage.setItem('employeeData', JSON.stringify(safeEmployee));
 
-      const [employeeLogId, employmentStatus] = await Promise.all([
-        createLoginLog({
-          userId: userData.id,
-          userType: 'employee',
-          userName: userData.name,
-          sessionId: userData.id,
-          ...logMeta,
-        }),
-        getLatestEmploymentStatus(userData.id),
-      ]);
-      localStorage.setItem('employeeLoginLogId', employeeLogId);
+      localStorage.setItem('employeeLoginLogId', json.loginLogId);
 
       clearCookie('adminSessionId');
       setSessionCookie('employeeSessionId', userData.id);
@@ -345,7 +325,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setCurrentEmployee(safeEmployee);
       setCurrentAdmin(null);
       setCurrentUserData(safeEmployee);
-      setIsEmployeeExited(employmentStatus === 'exited');
+      setIsEmployeeExited(json.exited === true);
       return { employee: safeEmployee, userType: 'employee' };
     } catch (error) {
       console.error('Error during credential sign in:', error);

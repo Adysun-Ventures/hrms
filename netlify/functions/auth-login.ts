@@ -50,25 +50,22 @@ export default async function handler(req: Request, context?: { ip?: string; geo
     if (!cred.exists || !(await verifyPassword(password, cred.data()?.hash))) {
       return Response.json({ error: INVALID }, { status: 401 });
     }
-    // Backfill the admin-viewable copy for passwords set before it was kept.
-    if (!cred.get('enc')) {
-      const enc = encryptPassword(password);
-      if (enc) await cred.ref.update({ enc });
-    }
 
+    let exited = false;
     if (emps) {
       const latest = emps.docs
         .map((d) => d.data())
         .sort((a, b) => (toMs(b.updatedAt) || toMs(b.startDate || b.joiningDate)) - (toMs(a.updatedAt) || toMs(a.startDate || a.joiningDate)))[0];
-      if (String(latest?.employeeStatus || '').trim().toLowerCase() === 'terminated') {
+      const status = String(latest?.employeeStatus || '').trim().toLowerCase();
+      // employeeStatus only means "exited" once a resignation is recorded (same rule as the app's session restore).
+      exited = latest?.isResignation === true && status === 'exited';
+      if (status === 'terminated') {
         return Response.json(
           { error: 'Your account is locked because your employment status is Terminated.' },
           { status: 403 }
         );
       }
     }
-
-    const token = await adminAuth().createCustomToken(uid, { role, employeeId: role === 'employee' ? uid : null });
 
     const user =
       role === 'admin'
@@ -94,9 +91,51 @@ export default async function handler(req: Request, context?: { ip?: string; geo
             userType: 'employee',
           };
 
-    // Netlify knows the caller's IP/city; third-party lookups from the browser get blocked.
-    const network = { ipAddress: context?.ip || '-', city: context?.geo?.city || '-' };
-    return Response.json({ token, user, network });
+    // Session + login log are written here, in one batch, so the browser needs no Firestore round trips to log in.
+    // Netlify knows the caller's IP/city; device/browser are parsed from the user agent by the browser.
+    const now = new Date();
+    const batch = db.batch();
+    // Backfill the admin-viewable copy for passwords set before it was kept.
+    const enc = cred.get('enc') ? null : encryptPassword(password);
+    if (enc) batch.update(cred.ref, { enc });
+    const sessionRef = role === 'admin' ? db.collection('admin_sessions').doc() : null;
+    if (sessionRef) {
+      batch.set(sessionRef, {
+        adminId: uid,
+        adminName: data.name || '',
+        adminEmail: data.email || '',
+        adminMobile: data.mobile || '',
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+        isActive: true,
+      });
+    }
+    const sessionId = sessionRef ? sessionRef.id : uid;
+    const logRef = db.collection('login_logs').doc();
+    const meta = (v: unknown) => String(v || '').slice(0, 300) || '-';
+    batch.set(logRef, {
+      userId: uid,
+      userType: role,
+      userName: data.name || '',
+      ipAddress: context?.ip || '-',
+      city: context?.geo?.city || '-',
+      deviceType: meta(body?.deviceType),
+      userAgent: meta(req.headers.get('user-agent')),
+      browserNameVersion: meta(body?.browserNameVersion),
+      sessionId,
+      sessionOpenedAt: now,
+      sessionLastSeenAt: now,
+      sessionClosedAt: null,
+      sessionClosedThrough: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const [token] = await Promise.all([
+      adminAuth().createCustomToken(uid, { role, employeeId: role === 'employee' ? uid : null }),
+      batch.commit(),
+    ]);
+
+    return Response.json({ token, user, sessionId, loginLogId: logRef.id, exited });
   } catch (error) {
     console.error('Login failed:', error);
     return Response.json({ error: 'Login is unavailable right now. Please try again.' }, { status: 500 });

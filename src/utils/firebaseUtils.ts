@@ -130,30 +130,6 @@ export async function checkEmployeeIdExists(employeeId: string): Promise<boolean
 }
 import { useAuditTrail } from '../hooks/useAuditTrail';
 
-// Custom session management for Mobile + Password authentication
-export const createAdminSession = async (adminId: string, adminData: any) => {
-  try {
-    
-    // Create a session document
-    const sessionData = {
-      adminId: adminId,
-      adminName: adminData.name,
-      adminEmail: adminData.email,
-      adminMobile: adminData.mobile,
-      createdAt: new Date(),
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
-      isActive: true
-    };
-    
-    const sessionRef = await addDoc(collection(db, 'admin_sessions'), sessionData);
-    
-    return sessionRef.id;
-  } catch (error) {
-    console.error('Error creating admin session:', error);
-    throw error;
-  }
-};
-
 export const validateAdminSession = async (sessionId: string) => {
   try {
     const sessionDoc = await getDoc(doc(db, 'admin_sessions', sessionId));
@@ -172,43 +148,6 @@ export const validateAdminSession = async (sessionId: string) => {
   } catch (error) {
     console.error('Error validating admin session:', error);
     return null;
-  }
-};
-
-// Login logs
-export const createLoginLog = async (payload: {
-  userId: string;
-  userType: 'admin' | 'employee';
-  userName?: string;
-  ipAddress?: string;
-  city?: string;
-  deviceType?: string;
-  userAgent?: string;
-  browserNameVersion?: string;
-  sessionId?: string;
-}) => {
-  try {
-    const logRef = await addDoc(collection(db, 'login_logs'), {
-      userId: payload.userId,
-      userType: payload.userType,
-      userName: payload.userName || '',
-      ipAddress: payload.ipAddress || '-',
-      city: payload.city || '-',
-      deviceType: payload.deviceType || '-',
-      userAgent: payload.userAgent || '-',
-      browserNameVersion: payload.browserNameVersion || '-',
-      sessionId: payload.sessionId || '',
-      sessionOpenedAt: new Date(),
-      sessionLastSeenAt: new Date(),
-      sessionClosedAt: null,
-      sessionClosedThrough: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-    return logRef.id;
-  } catch (error) {
-    console.error('Error creating login log:', error);
-    throw error;
   }
 };
 

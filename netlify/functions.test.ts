@@ -8,10 +8,14 @@ const post = (body: unknown) =>
 
 describe('functions', () => {
   it('each declares a unique /api path', async () => {
-    const files = readdirSync('netlify/functions').filter((f) => f.endsWith('.ts'));
-    const paths = await Promise.all(files.map(async (f) => (await import(`./functions/${f}`)).config.path as string));
+    const configs = await Promise.all(
+      readdirSync('netlify/functions')
+        .filter((f) => f.endsWith('.ts'))
+        .map(async (f) => (await import(`./functions/${f}`)).config)
+    );
+    const paths = configs.filter((c) => !c.schedule).map((c) => c.path as string);
     expect(paths.every((p) => p.startsWith('/api/'))).toBe(true);
-    expect(new Set(paths).size).toBe(files.length);
+    expect(new Set(paths).size).toBe(paths.length);
   });
 
   it('rejects wrong methods with 405', async () => {

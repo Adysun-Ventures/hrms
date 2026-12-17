@@ -8,7 +8,7 @@ export default function LwdConfirmationMailV2Page() {
       title="LWD Confirmation Mail"
       description="Generate last working day confirmation mail"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documents', href: '/dashboard/documents' },

@@ -4,7 +4,7 @@ import { PDFDownloadLink, PDFViewer, Document, Page, Text, View, Link } from "@r
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { fetchDocEmployees, fetchDocEmploymentsFor } from '@/utils/document';
 import { FiDownload } from "react-icons/fi";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { db } from "@/firebase/config";
 import { useAuth } from "@/context/AuthContext";
 import TableHeader from "@/components/ui/TableHeader";
@@ -515,7 +515,6 @@ export default function ReResignationV2({ variant = "resignation" }) {
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
       <div className="bg-white shadow-lg rounded-xl border border-gray-200 mb-6">
         <TableHeader
           title={mail.title}
@@ -700,7 +699,7 @@ export default function ReResignationV2({ variant = "resignation" }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">HR Replies Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">HR Reply Date</label>
                 <input
                   type="date"
                   value={hrRepliesDate}
@@ -730,7 +729,7 @@ export default function ReResignationV2({ variant = "resignation" }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">HR Replies Time</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">HR Reply Time</label>
                 <div className="grid grid-cols-3 gap-2">
                   <select
                     value={hrRepliesHour}
@@ -780,7 +779,7 @@ export default function ReResignationV2({ variant = "resignation" }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Last Working date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Last Working Date</label>
                 <input
                   type="date"
                   value={lastWorkingDay}

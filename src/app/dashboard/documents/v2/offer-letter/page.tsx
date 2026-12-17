@@ -6,10 +6,10 @@ export default function OfferLetterV2Page() {
   return (
     <DocumentGeneratorFrame
       documentType="v2/offer-letter"
-      title="Offer Letter Generator (v2)"
+      title="Offer Letter"
       description="Generate and customize offer letters with selectable text"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documents', href: '/dashboard/documents' },

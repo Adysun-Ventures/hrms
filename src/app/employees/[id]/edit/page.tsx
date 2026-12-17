@@ -10,7 +10,7 @@ import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiRefreshCw, FiX } from 'react-
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { getEmployee, getUserPassword, updateEmployee, checkUserByPhone, validatePANFormat, checkPANExistsAnywhere } from '@/utils/firebaseUtils';
 import { Employee } from '@/types';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
@@ -319,7 +319,6 @@ export default function EditEmployeePage() {
         { label: 'Edit Employee', isCurrent: true },
       ]}
     >
-      <Toaster />
 
 
 
@@ -1057,7 +1056,6 @@ export default function EditEmployeePage() {
           </button>
         </div>
       </div>
-      <Toaster />
     </DashboardLayout>
   );
 } 

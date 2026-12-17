@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
 import { FaRupeeSign } from 'react-icons/fa';
-import { FiAlertTriangle, FiDownload, FiEdit, FiEye, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
+import { FiAlertTriangle, FiDownload, FiEdit, FiEye, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { Salary } from '@/types';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
 import { ActionButton } from '@/components/ui/ActionButton';
 import TableHeader from '@/components/ui/TableHeader';
@@ -1180,7 +1180,6 @@ const handleDownload = async (salary: Salary) => {
             ])
       ]}
     >
-      <Toaster position="top-center" />
       
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
@@ -1252,8 +1251,8 @@ const handleDownload = async (salary: Salary) => {
               disabled: isCheckingMissingSalaries || !employeeId,
             },
             { 
-              label: 'Create Salary', 
-              icon: <FiPlus />, 
+              label: 'Add Salary',
+              icon: <FaRupeeSign />, 
               variant: 'success' as const, 
               pill: true,
               href: employeeId

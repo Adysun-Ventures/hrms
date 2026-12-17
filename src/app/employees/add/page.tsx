@@ -12,7 +12,7 @@ import { FaBroom } from 'react-icons/fa6';
 import { FiCheckCircle, FiEye, FiEyeOff, FiPlus, FiCopy, FiX, FiZap } from 'react-icons/fi';
 import { parseQuickFill, QUICK_FILL_TEMPLATE } from '@/utils/quickFill';
 import Link from '@/lib/link';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { toTitleCase } from '@/utils/stringUtils';
 import CustomDateInput from '@/components/ui/CustomDateInput';
@@ -333,11 +333,10 @@ export default function AddEmployeePage() {
         { label: 'Add Employee', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
-          title="Add New Employee"
+          title="Add Employee"
           total={0}
           active={0}
           inactive={0}

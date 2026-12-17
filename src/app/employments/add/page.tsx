@@ -21,7 +21,7 @@ import {
 import { Employment, Employee } from '@/types';
 import { FaBroom } from 'react-icons/fa6';
 import { FiCheckCircle, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import EmploymentIdSuggestions, { useGenNewEmploymentId } from '@/components/ui/EmploymentIdSuggestions';
 import TableHeader from '@/components/ui/TableHeader';
 import CustomDateInput from '@/components/ui/CustomDateInput';
@@ -927,7 +927,6 @@ export default function AddEmploymentPage() {
   if (loading) {
     return (
       <Layout>
-        <Toaster position="top-center" />
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           <div className="flex justify-between items-center px-6 py-6">
             <div className="bg-gray-200 h-8 w-48 rounded animate-pulse"></div>
@@ -957,11 +956,10 @@ export default function AddEmploymentPage() {
 
   return (
     <Layout breadcrumbItems={addEmploymentBreadcrumbItems as any}>
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
-          title="Add New Employment"
+          title="Add Employment"
           total={0}
           active={0}
           inactive={0}
@@ -2473,7 +2471,7 @@ export default function AddEmploymentPage() {
               {/* Bank Details Section */}
               <div className="bg-white p-4 rounded-lg mb-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-500 pl-2">Salary Account and Bank Details</h2>
+                  <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-500 pl-2">Bank Details</h2>
                   <button
                     type="button"
                     onClick={() => handleCleanSection('bankDetails')}

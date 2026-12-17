@@ -1,9 +1,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { FaBan, FaCheck, FaRupeeSign, FaTimes } from 'react-icons/fa';
-import { FiBriefcase, FiEdit, FiEye, FiPlus, FiRefreshCw, FiTrash2 } from 'react-icons/fi';
+import { FiBriefcase, FiEdit, FiEye, FiRefreshCw, FiTrash2, FiUserPlus } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
 import { ActionButton } from '@/components/ui/ActionButton';
 import TableHeader from '@/components/ui/TableHeader';
@@ -577,7 +577,6 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
         { label: 'Employees', isCurrent: true }
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
@@ -635,9 +634,9 @@ const { joiningDateMap, employmentByEmployeeId } = useMemo(() => {
           }
           actionButtons={[
             {
-              label: 'Create Employee',
+              label: 'Add Employee',
               href: '/employees/add',
-              icon: <FiPlus />,
+              icon: <FiUserPlus />,
               variant: 'success' as const,
               pill: true,
             }

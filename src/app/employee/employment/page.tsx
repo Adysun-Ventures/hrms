@@ -1,7 +1,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
-import { Toaster } from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
@@ -56,7 +55,6 @@ export default function EmployeeEmploymentPage() {
         { label: 'My Employment', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
 
       {loading ? (
         <div className="bg-white rounded-lg shadow-sm p-6">

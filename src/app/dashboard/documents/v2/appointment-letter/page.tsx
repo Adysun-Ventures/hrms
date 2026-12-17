@@ -6,10 +6,10 @@ export default function AppointmentLetterV2Page() {
   return (
     <DocumentGeneratorFrame
       documentType="v2/appointment-letter"
-      title="Appointment Letter Generator (v2)"
+      title="Appointment Letter"
       description="Generate and customize appointment letters with selectable text"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
     />
   );
 } 

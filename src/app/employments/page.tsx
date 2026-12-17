@@ -2,9 +2,9 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from '@/lib/navigation';
 import { FaRupeeSign } from 'react-icons/fa';
-import { FiEdit, FiEye, FiPlus, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
+import { FiBriefcase, FiEdit, FiEye, FiRefreshCw, FiTrash2, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
 import TableHeader from '@/components/ui/TableHeader';
@@ -222,7 +222,6 @@ export default function EmploymentsPage() {
         ]
       }
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
@@ -247,7 +246,7 @@ export default function EmploymentsPage() {
             {
               label: 'Add Employment',
               href: employeeIdFilter ? `/employments/add?employeeId=${employeeIdFilter}` : '/employments/add',
-              icon: <FiPlus />,
+              icon: <FiBriefcase />,
               variant: 'success'
             }
           ]}

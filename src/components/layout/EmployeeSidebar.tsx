@@ -88,12 +88,12 @@ const EmployeeSidebar = () => {
     },
     {
       path: '/employee/documents',
-      name: 'My Document',
+      name: 'My Documents',
       icon: <FiFileText className="w-5 h-5 shrink-0" />,
     },
     {
       path: '/employee/company-information',
-      name: 'Company Information',
+      name: 'Company Info',
       icon: <FiInfo className="w-5 h-5 shrink-0" />
     },
   ];

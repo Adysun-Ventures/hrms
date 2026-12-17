@@ -14,7 +14,7 @@ import {
 } from "@react-pdf/renderer";
 
 import { fetchDocEmployees, fetchDocEmploymentsFor } from '@/utils/document';
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { Combobox } from "@headlessui/react";
 import { useAuth } from "@/context/AuthContext";
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
@@ -505,7 +505,6 @@ export default function AppraisalLetterV2() {
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

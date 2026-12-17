@@ -3,7 +3,6 @@ import { useRouter } from '@/lib/navigation';
 import { useAuth, withoutSecrets } from '@/context/AuthContext';
 import { FaRupeeSign } from 'react-icons/fa';
 import { FiBriefcase, FiEdit, FiEye, FiInfo, FiPieChart, FiUser, FiUserMinus } from 'react-icons/fi';
-import { Toaster } from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { getEmployeeSelf, getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employee, Employment } from '@/types';
@@ -189,7 +188,7 @@ export default function EmployeeDashboardPage() {
   const editable = !isEmployeeExited;
   const linkTo = (section: Section) => (editable ? (m: Missing) => missingHref(section, m.key, jobId) : undefined);
   const completion = [
-    { section: 'personal' as const, label: 'Personal', icon: <FiUser />, unit: 'fields', c: fieldCompletion(employee, PERSONAL_FIELDS), link: linkTo('personal') },
+    { section: 'personal' as const, label: 'Profile', icon: <FiUser />, unit: 'fields', c: fieldCompletion(employee, PERSONAL_FIELDS), link: linkTo('personal') },
     { section: 'employment' as const, label: 'Employment', icon: <FiBriefcase />, unit: 'fields', c: fieldCompletion(job, EMPLOYMENT_FIELDS), link: linkTo('employment') },
     { section: 'salary' as const, label: 'Salary', icon: <FaRupeeSign />, unit: 'months', c: salaryCompletion(employments, salaryList), link: linkTo('salary') },
   ];
@@ -199,14 +198,13 @@ export default function EmployeeDashboardPage() {
     // No employment record yet → resignation lives on it, so add one first.
     editable && {
       href: jobId ? `/employments/${jobId}/edit#resignation` : '/employments/add', icon: <FiUserMinus />,
-      label: resigned ? 'Update Resignation' : 'Mark Resignation', tone: 'text-red-600',
+      label: resigned ? 'Edit Resignation' : 'Mark Resignation', tone: 'text-red-600',
     },
     { href: '/employee/company-information', icon: <FiInfo />, label: 'Company Info', tone: 'text-slate-600' },
   ].filter(Boolean) as { href: string; icon: ReactNode; label: string; tone: string }[];
 
   return (
     <EmployeeLayout showBreadcrumb={false}>
-      <Toaster position="top-center" />
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
@@ -222,7 +220,7 @@ export default function EmployeeDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <Card title="Personal" icon={<FiUser />} viewHref="/employee/profile" editHref={editable ? '/employee/profile/edit' : undefined} rows={profileRows} empty={dash} />
+        <Card title="Profile" icon={<FiUser />} viewHref="/employee/profile" editHref={editable ? '/employee/profile/edit' : undefined} rows={profileRows} empty={dash} />
         <Card
           title="Employment"
           icon={<FiBriefcase />}

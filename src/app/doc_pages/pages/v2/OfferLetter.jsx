@@ -16,7 +16,7 @@ import { useAuth } from '@/context/AuthContext';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
 
 import { fetchDocEmployees, fetchDocEmployments, employmentMapBy } from '@/utils/document';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { offerLetterStyles } from '@/components/pdf/PDFStyles';
 import { CtcBreakdownTable, computeCtcBreakdown } from '@/components/pdf/CtcBreakdownTable';
 import GlobalPDFHeader from '@/components/components/docComponents/docHeader';
@@ -573,7 +573,6 @@ function OfferLetterV2() {
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-lg mb-8">
         <TableHeader

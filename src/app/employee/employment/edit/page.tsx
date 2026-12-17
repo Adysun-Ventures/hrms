@@ -2,7 +2,7 @@ import { FiCheckCircle, FiX } from 'react-icons/fi';
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/lib/navigation';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { getEmployeeSelfEmployment, updateEmployeeSelfEmployment } from '@/utils/firebaseUtils';
@@ -132,7 +132,6 @@ export default function EmployeeEmploymentEditPage() {
         { label: 'Edit Employment', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div className="flex items-center justify-between mb-6">

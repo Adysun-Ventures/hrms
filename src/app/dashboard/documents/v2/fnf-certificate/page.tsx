@@ -6,10 +6,10 @@ export default function FnfCertificateV2Page() {
   return (
     <DocumentGeneratorFrame
       documentType="v2/fnf-certificate"
-      title="FNF Certificate Generator (v2)"
+      title="FNF Certificate"
       description="Generate and customize full and final settlement certificates"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documents', href: '/dashboard/documents' },

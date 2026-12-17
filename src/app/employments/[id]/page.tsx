@@ -6,7 +6,7 @@ import { FaRupeeSign, FaTimes } from 'react-icons/fa';
 import { FiBriefcase, FiChevronLeft, FiDownload, FiEdit, FiMapPin, FiRefreshCw, FiTrendingUp, FiUserMinus } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { useEmployment } from '@/hooks/useEmployments';
 import { useEmployee, useEmployeeSelf } from '@/hooks/useEmployees';
@@ -472,7 +472,6 @@ export default function EmploymentViewPage() {
             ]
       }
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { FiCheckCircle, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import TableHeader from '@/components/ui/TableHeader';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { useCreateSalary, useEmployeeCreateSalary } from '@/hooks/useSalaries';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from '@/lib/link';
@@ -546,11 +546,10 @@ export default function AddSalaryPage() {
             ]
       }
     >
-      <Toaster position="top-center" />
       
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
-          title="Add New Salary"
+          title="Add Salary"
           total={0}
           active={0}
           inactive={0}
@@ -1102,7 +1101,7 @@ export default function AddSalaryPage() {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                PF (DEDUCT) + PT (DEDUCT) + Leaves Deduct Amt + Other Deduction
+                PF + PT + Leave Deduction + Other Deduction
               </p>
             </div>
 

@@ -8,8 +8,7 @@ import TableHeader from '@/components/ui/TableHeader';
 import Pagination from '@/components/ui/Pagination';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { FaRupeeSign } from 'react-icons/fa';
-import { FiDownload, FiEdit, FiEye, FiPlus, FiRefreshCw } from 'react-icons/fi';
-import { Toaster } from 'react-hot-toast';
+import { FiDownload, FiEdit, FiEye, FiRefreshCw } from 'react-icons/fi';
 import { pdf } from '@react-pdf/renderer';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/firebase/config';
@@ -357,10 +356,9 @@ export default function EmployeeMySalaryPage() {
         { label: 'My Salaries', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
-          title="My Salary"
+          title="My Salaries"
           customReloadButton={
             <button
               type="button"
@@ -381,8 +379,8 @@ export default function EmployeeMySalaryPage() {
           backButton={{ href: '/employee-dashboard', label: 'Back' }}
           actionButtons={[
             {
-              label: 'Create Salary',
-              icon: <FiPlus className="w-4 h-4" />,
+              label: 'Add Salary',
+              icon: <FaRupeeSign />,
               variant: 'success',
               pill: true,
               onClick: () => router.push('/salaries/add?from=employee'),

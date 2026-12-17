@@ -14,7 +14,7 @@ import {
 } from '@react-pdf/renderer';
 
 import { fetchDocEmployees, fetchDocEmployments, employmentMapBy } from '@/utils/document';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { Combobox } from '@headlessui/react';
 
 // ⬇️ GLOBAL HEADER IMPORT
@@ -347,7 +347,6 @@ const [searchTerm, setSearchTerm] = useState("");
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden mb-8">
         <TableHeader

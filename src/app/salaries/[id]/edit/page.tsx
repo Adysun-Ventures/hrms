@@ -6,7 +6,7 @@ import { FiCheckCircle, FiChevronLeft, FiRefreshCw, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import TableHeader from '@/components/ui/TableHeader';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { useEmployeeSelfSalary, useEmployeeUpdateSalary, useSalary, useUpdateSalary } from '@/hooks/useSalaries';
 import Link from '@/lib/link';
 import { useSearchParams } from '@/lib/navigation';
@@ -486,7 +486,7 @@ export default function EditSalaryPage() {
         allowedUserTypes={isEmployeeUser ? ['employee'] : ['admin']}
         breadcrumbItems={[
         { label: 'Dashboard', href: isEmployeeUser ? '/employee-dashboard' : '/dashboard' },
-        { label: isEmployeeUser ? 'My Salary' : 'Salaries', href: isEmployeeUser ? '/employee/my-salary' : '/salaries' },
+        { label: isEmployeeUser ? 'My Salaries' : 'Salaries', href: isEmployeeUser ? '/employee/my-salary' : '/salaries' },
         { label: 'Loading...', isCurrent: true }
       ]}
       >
@@ -515,7 +515,7 @@ export default function EditSalaryPage() {
             href={isEmployeeUser ? '/employee/my-salary' : (employeeId ? `/salaries?employeeId=${employeeId}` : '/salaries')} 
             className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
           >
-            <FiChevronLeft size={16} /> Back to {isEmployeeUser ? 'My Salary' : (employeeId ? `${employeeId}'s Salaries` : 'Salaries')}
+            <FiChevronLeft size={16} /> Back to {isEmployeeUser ? 'My Salaries' : (employeeId ? `${employeeId}'s Salaries` : 'Salaries')}
           </Link>
         </div>
       </Layout>
@@ -532,7 +532,7 @@ export default function EditSalaryPage() {
         ...(isEmployeeUser
           ? [
               { label: 'Dashboard', href: '/employee-dashboard' },
-              { label: 'My Salary', href: '/employee/my-salary' },
+              { label: 'My Salaries', href: '/employee/my-salary' },
             ]
           : [
               { label: 'Dashboard', href: '/dashboard' },
@@ -550,7 +550,6 @@ export default function EditSalaryPage() {
         { label: 'Edit Salary', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
       
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader
@@ -1077,7 +1076,7 @@ export default function EditSalaryPage() {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                PF (DEDUCT) + PT (DEDUCT) + Leaves Deduct Amt + Other Deduction
+                PF + PT + Leave Deduction + Other Deduction
               </p>
             </div>
 

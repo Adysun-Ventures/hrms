@@ -28,6 +28,16 @@ export function errorReason(err: unknown): string {
   return (code && REASONS[code]) || (e?.name && REASONS[e.name]) || (code ? code.toUpperCase().slice(0, 12) : '500');
 }
 
+// "/employees/abc123/edit" → "EMPLOYEES-EDIT": the tag names the page, not the record. Route params are
+// dropped when known; otherwise ID-looking segments (digits, or 16+ chars with no hyphen) are.
+export function pageTag(pathname: string, params: Record<string, string | undefined> = {}) {
+  const ids = new Set(Object.values(params));
+  const parts = pathname
+    .split('/')
+    .filter((s) => s && !ids.has(decodeURIComponent(s)) && !(/\d/.test(s) && !/^v\d+$/.test(s)) && !/^[^-]{16,}$/.test(s));
+  return parts.join('-').replace(/[^a-z0-9-]/gi, '').toUpperCase() || 'HOME';
+}
+
 /** `where` is a unique tag per call site (grep the code's prefix to find it), e.g. "SAL-ADD". */
 export const errorCode = (where: string, err: unknown) => `${where}-${errorReason(err)}`;
 

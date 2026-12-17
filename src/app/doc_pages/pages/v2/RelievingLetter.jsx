@@ -14,7 +14,7 @@ import {
 } from "@react-pdf/renderer";
 
 import { fetchDocEmployees, fetchDocEmployments } from '@/utils/document';
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
 import { Combobox } from "@headlessui/react";
@@ -385,7 +385,6 @@ function RelievingLetterV2() {
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-lg overflow-hidden mb-6">
         <TableHeader

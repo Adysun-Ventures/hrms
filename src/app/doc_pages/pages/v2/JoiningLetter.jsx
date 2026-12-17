@@ -14,7 +14,7 @@ import {
 } from "@react-pdf/renderer";
 
 import { fetchDocEmployees, fetchDocEmploymentsFor } from '@/utils/document';
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
 import { Combobox } from "@headlessui/react";
@@ -500,7 +500,6 @@ export default function JoiningLetterV2() {
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
 
       <div className="bg-white shadow-lg rounded-xl border border-gray-200 mb-6">
         <TableHeader

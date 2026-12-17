@@ -8,7 +8,7 @@ import { FaBroom } from 'react-icons/fa6';
 import { FiCheckCircle, FiPlus, FiRefreshCw, FiX } from 'react-icons/fi';
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth, withoutSecrets } from '@/context/AuthContext';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { updateUserProfile } from '@/utils/profileUtils';
 import { updateEmployeeSelf, getEmployeeSelf, validatePANFormat, checkPANExistsAnywhere, getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 import { Employee, Employment } from '@/types';
@@ -387,7 +387,6 @@ export default function EditEmployeeProfilePage() {
                 { label: 'Edit Profile', isCurrent: true }
             ]}
         >
-            <Toaster position="top-center" />
 
             <div className="bg-white rounded-lg shadow-sm overflow-hidden">
                 <TableHeader
@@ -1182,7 +1181,7 @@ export default function EditEmployeeProfilePage() {
                     </div>
 
                     {/* <div className="bg-gray-50 p-4 rounded-lg mb-6">
-              <h2 className="text-lg font-medium text-gray-800 mb-4 border-l-4 border-blue-500 pl-2">Salary Account and Bank Details</h2>
+              <h2 className="text-lg font-medium text-gray-800 mb-4 border-l-4 border-blue-500 pl-2">Bank Details</h2>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>

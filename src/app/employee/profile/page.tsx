@@ -6,7 +6,6 @@ import { FiBook, FiEdit, FiMapPin, FiRefreshCw, FiShield, FiUser } from 'react-i
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useAuth } from '@/context/AuthContext';
 import { formatDateToDayMonYear, formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
-import { Toaster } from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { getAdminNameById, getEmployeeNameById, getEmployeeSelf,getEmployeeSelfEmployment } from '@/utils/firebaseUtils';
 
@@ -170,7 +169,6 @@ export default function EmployeeProfilePage() {
         { label: 'My Profile', isCurrent: true }
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

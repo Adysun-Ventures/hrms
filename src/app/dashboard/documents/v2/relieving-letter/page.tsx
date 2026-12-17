@@ -6,10 +6,10 @@ export default function RelievingLetterV2Page() {
   return (
     <DocumentGeneratorFrame
       documentType="v2/relieving-letter"
-      title="Relieving Letter Generator (v2)"
+      title="Relieving Letter"
       description="Generate and customize relieving letters with selectable text"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documents', href: '/dashboard/documents' },

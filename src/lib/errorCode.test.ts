@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorCode } from './errorCode';
+import { errorCode, pageTag } from './errorCode';
 
 describe('errorCode', () => {
   it('maps failures to readable reasons', () => {
@@ -9,5 +9,14 @@ describe('errorCode', () => {
     expect(errorCode('X', new Error('Failed to fetch dynamically imported module'))).toBe('X-CHUNK');
     expect(errorCode('X', { status: 404 })).toBe('X-404');
     expect(errorCode('X', new Error('boom'))).toBe('X-500');
+  });
+});
+
+describe('pageTag', () => {
+  it('names the page, not the record', () => {
+    expect(pageTag('/employees/abc123/edit', { id: 'abc123' })).toBe('EMPLOYEES-EDIT');
+    expect(pageTag('/employees/Xk9QzLm2PqRs7TuVwYa1/edit')).toBe('EMPLOYEES-EDIT');
+    expect(pageTag('/dashboard/documents/v2/lwd-confirmation-mail')).toBe('DASHBOARD-DOCUMENTS-V2-LWD-CONFIRMATION-MAIL');
+    expect(pageTag('/')).toBe('HOME');
   });
 });

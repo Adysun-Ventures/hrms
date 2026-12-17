@@ -12,7 +12,7 @@ import { useSalariesByEmployee } from '@/hooks/useSalaries';
 import SalaryHeatmap from '@/components/ui/SalaryHeatmap';
 import { queryKeys } from '@/lib/queryKeys';
 import { getAdminNameById, getEmployeeNameById } from '@/utils/firebaseUtils';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { useQueryClient } from '@tanstack/react-query';
 import { db } from '@/firebase/config';
@@ -268,7 +268,6 @@ export default function EmployeeViewPage() {
         { label: employee.name, isCurrent: true }
       ]}
     >
-      <Toaster />
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (

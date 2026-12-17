@@ -327,7 +327,7 @@ export default function SalaryModulePage() {
             <h3 className="text-base font-semibold text-gray-700">Monthly</h3>
             <div>
               <div className="flex items-center justify-between gap-3 mb-2">
-                <label className="block text-sm font-medium text-gray-700">PF (DEDUCT)</label>
+                <label className="block text-sm font-medium text-gray-700">PF Deduction</label>
                 <button
                   type="button"
                   onClick={() => setIsPfEnabled((v) => !v)}
@@ -347,7 +347,7 @@ export default function SalaryModulePage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">PT (DEDUCT) <span className="text-sm text-red-500">(IN FEB: 300)</span></label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">PT Deduction <span className="text-sm text-red-500">(Feb: ₹300)</span></label>
               <input
                 type="number"
                 value={ptDeduct}
@@ -357,7 +357,7 @@ export default function SalaryModulePage() {
               />
             </div>
             {/* <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Leaves Deduct Amt</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Leave Deduction</label>
               <input
                 type="text"
                 value={Number(calculations.leavesDeductAmt || 0).toFixed(2)}
@@ -390,7 +390,7 @@ export default function SalaryModulePage() {
           <div className="lg:col-span-2 space-y-4">
             <h3 className="text-base font-semibold text-gray-700">Annually</h3>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">PF (DEDUCT) Annual</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">PF Deduction (Annual)</label>
               <input
                 type="text"
                 value={annualPfDeduct.toFixed(2)}
@@ -400,7 +400,7 @@ export default function SalaryModulePage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">PT (DEDUCT) Annual</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">PT Deduction (Annual)</label>
               <input
                 type="text"
                 value={annualPtDeduct.toFixed(2)}
@@ -410,7 +410,7 @@ export default function SalaryModulePage() {
               />
             </div>
             {/* <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Leaves Deduct Annual</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Leave Deduction (Annual)</label>
               <input
                 type="text"
                 value={annualLeavesDeductAmt.toFixed(2)}
@@ -420,7 +420,7 @@ export default function SalaryModulePage() {
               />
             </div> */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Other Deduction Annual</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Other Deduction (Annual)</label>
               <input
                 type="text"
                 value={annualOtherDeduction.toFixed(2)}

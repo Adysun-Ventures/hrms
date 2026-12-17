@@ -4,7 +4,7 @@ import { useRouter } from '@/lib/navigation';
 import { FiCheckCircle, FiMail, FiPhone, FiUser, FiX } from 'react-icons/fi';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/context/AuthContext';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { updateUserProfile, validateProfileData, ProfileUpdateData } from '@/utils/profileUtils';
 import { toastError } from '@/lib/errorCode';
@@ -157,7 +157,6 @@ export default function EditProfilePage() {
         { label: 'Edit Profile', isCurrent: true }
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

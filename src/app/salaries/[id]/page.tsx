@@ -11,7 +11,6 @@ import TableHeader from '@/components/ui/TableHeader';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { useEmployeeSelfSalariesByEmployee, useSalary } from '@/hooks/useSalaries';
 import { getAdminNameById, getEmployeeNameById, getEmploymentsByEmployee } from '@/utils/firebaseUtils';
-import { Toaster } from 'react-hot-toast';
 import { useSearchParams } from '@/lib/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { pdf } from '@react-pdf/renderer';
@@ -320,7 +319,6 @@ export default function SalaryViewPage() {
     <DashboardLayout
       breadcrumbItems={isEmployeeView ? employeeBreadcrumbItems : adminBreadcrumbItems}
     >
-      <Toaster position="top-center" />
       
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

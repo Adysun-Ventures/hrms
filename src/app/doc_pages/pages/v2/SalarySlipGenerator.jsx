@@ -6,7 +6,6 @@ import { PDFViewer, PDFDownloadLink, Document, Page, Text, View, StyleSheet } fr
 import { fetchDocEmployees, fetchDocEmployments } from '@/utils/document';
 import { CompanyHeader, Watermark } from '@/components/pdf/PDFComponents';
 import { numberToWords } from '@/components/pdf/SalaryUtils';
-import { Toaster } from 'react-hot-toast';
 import GlobalPDFFooter from "@/components/components/docComponents/docFooter";
 import GlobalPDFHeader from "@/components/components/docComponents/docHeader";
 import { BODY_FONT_FAMILY, ensureDocumentFonts } from "@/components/pdf/documentFont";
@@ -1002,7 +1001,6 @@ function SalarySlipGeneratorV2() {
 
 return (
   <div className="w-full pt-6">
-    <Toaster position="top-center" />
 
     <div className="bg-white shadow-lg rounded-xl border border-gray-200 mb-6">
       {/* Header */}

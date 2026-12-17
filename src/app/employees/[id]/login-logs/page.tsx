@@ -6,7 +6,6 @@ import TableHeader from '@/components/ui/TableHeader';
 import { FiRefreshCw } from 'react-icons/fi';
 import { getEmployee, getEmployeeLoginLogs } from '@/utils/firebaseUtils';
 import { formatDateToDayMonYearWithTime } from '@/utils/documentUtils';
-import { Toaster } from 'react-hot-toast';
 import { toastError } from '@/lib/errorCode';
 
 
@@ -77,7 +76,6 @@ export default function EmployeeLoginLogsPage() {
         { label: 'Login Logs', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

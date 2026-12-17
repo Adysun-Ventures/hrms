@@ -28,7 +28,7 @@ export default function EmployeeDocumentPage() {
       title={entry.title}
       description={`Generate and download your ${entry.title.toLowerCase()}`}
       backPath="/employee/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/employee-dashboard' },
         { label: 'Documents', href: '/employee/documents' },

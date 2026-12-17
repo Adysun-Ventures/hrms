@@ -5,7 +5,7 @@ import { FiCalendar, FiEdit, FiLogOut, FiMail, FiPhone, FiShield, FiUser } from 
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/context/AuthContext';
 import { formatDateToDayMonYear } from '@/utils/documentUtils';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import TableHeader from '@/components/ui/TableHeader';
 import { toastError } from '@/lib/errorCode';
 
@@ -113,7 +113,6 @@ export default function ProfilePage() {
         { label: 'Profile', isCurrent: true }
       ]}
     >
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <TableHeader

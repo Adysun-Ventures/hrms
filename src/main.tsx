@@ -8,6 +8,16 @@ import SessionGate from '@/components/auth/SessionGate';
 import RouteError from '@/app/error';
 import { dirOf, toRoutePath } from '@/lib/routes';
 import { fetchEmpDetails } from '@/lib/empDetails';
+import { Toaster } from 'react-hot-toast';
+import { pageTag, toastError } from '@/lib/errorCode';
+
+// Errors no try/catch handled (button handlers, timers, stray promises): tell the user, with a code.
+const uncaught = (err: unknown) => {
+  if (/ResizeObserver loop/.test(String((err as Error)?.message ?? err))) return; // harmless browser noise
+  toastError(`APP-${pageTag(location.pathname)}`, err, 'Something went wrong. Please try again.', 'uncaught');
+};
+addEventListener('error', (e) => e.error && uncaught(e.error)); // no e.error = cross-origin "Script error.", nothing to show
+addEventListener('unhandledrejection', (e) => uncaught(e.reason));
 
 // Public QR page: fire its API call now, in parallel with the page chunk download.
 const qr = location.pathname.match(/^\/emp_details\/([^/]+)\/?$/);
@@ -69,4 +79,9 @@ const router = createBrowserRouter([
   },
 ]);
 
-createRoot(document.getElementById('root')!).render(<RouterProvider router={router} />);
+createRoot(document.getElementById('root')!).render(
+  <>
+    <RouterProvider router={router} />
+    <Toaster position="top-center" />
+  </>,
+);

@@ -2,7 +2,7 @@
 import EmployeeLayout from '@/components/layout/EmployeeLayout';
 import { useRouter } from '@/lib/navigation';
 import { FiChevronLeft, FiDownload } from 'react-icons/fi';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 export default function EmployeeCompanyInformationPage() {
   const router = useRouter();
@@ -65,10 +65,9 @@ A2, 704, Kanchanpushp Society Kavesar, Thane West, Thane, Maharashtra - 400607`,
     <EmployeeLayout
       breadcrumbItems={[
         { label: 'Dashboard', href: '/employee-dashboard' },
-        { label: 'Company Information', isCurrent: true },
+        { label: 'Company Info', isCurrent: true },
       ]}
     >
-      <Toaster position="top-center" />
       <div className="pt-6 md:pt-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           <div className="px-6 py-5">

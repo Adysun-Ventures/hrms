@@ -1,16 +1,9 @@
 import { useEffect, useState } from 'react';
 import { isRouteErrorResponse, Link, useLocation, useNavigate, useParams, useRouteError } from 'react-router-dom';
-import { FiAlertTriangle, FiArrowLeft, FiCheck, FiChevronDown, FiCopy, FiHome, FiRefreshCw } from 'react-icons/fi';
-import { errorCode } from '@/lib/errorCode';
+import { FiAlertTriangle, FiCheck, FiChevronDown, FiChevronLeft, FiCopy, FiHome, FiRefreshCw } from 'react-icons/fi';
+import { errorCode, pageTag } from '@/lib/errorCode';
 
 declare const __APP_VERSION__: string;
-
-// "/employees/abc123/edit" → "EMPLOYEES-EDIT" (route params dropped, so the tag names the page, not the record).
-function pageTag(pathname: string, params: Record<string, string | undefined>) {
-  const ids = new Set(Object.values(params));
-  const parts = pathname.split('/').filter((s) => s && !ids.has(decodeURIComponent(s)));
-  return parts.join('-').replace(/[^a-z0-9-]/gi, '').toUpperCase() || 'HOME';
-}
 
 export default function RouteError() {
   const error = useRouteError();
@@ -90,7 +83,7 @@ export default function RouteError() {
               <FiRefreshCw /> Reload page
             </button>
             <button type="button" onClick={() => navigate(-1)} className={hollow}>
-              <FiArrowLeft /> Go back
+              <FiChevronLeft /> Back
             </button>
             <Link to="/" className={hollow}>
               <FiHome /> Home

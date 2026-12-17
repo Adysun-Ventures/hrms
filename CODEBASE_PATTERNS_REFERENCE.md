@@ -311,7 +311,7 @@ Use the same icon for a concept everywhere (sidebar, header menu, buttons, card 
 | Employee / Profile / Personal | `FiUser` (list: `FiUsers`, add: `FiUserPlus`) |
 | Employment | `FiBriefcase` |
 | Salary / payroll / salary slip | `FaRupeeSign` (`react-icons/fa`) |
-| Documents | `FiFileText` |
+| Documents | `FiFileText` (bank statements: `FiCreditCard`) |
 | Resignation | `FiUserMinus` (`FiLogOut` is only for Logout) |
 | Company info | `FiInfo` |
 | Completion / progress | `FiPieChart` |
@@ -324,6 +324,7 @@ Section colours (buttons, completion bars, labels): Personal `teal-600`, Employm
 Buttons are pills (global rule in `globals.css`), always icon + label:
 - Create/update forms: one filled green **Save** with `FiCheckCircle` (toolbar and footer); Cancel is hollow with `FiX`.
 - Generators: filled green **Generate** with `FiDownload`.
+- Create actions are always **Add X** (never "Create"/"Add New"), filled green, with the concept icon: Add Employee `FiUserPlus`, Add Employment `FiBriefcase`, Add Salary `FaRupeeSign`. Back is always "Back" with `FiChevronLeft`.
 - Everything else (toolbar actions, row actions, Back, AI helpers) is hollow. `TableHeader` fills only labels starting with Save/Update/Generate.
 - Delete confirmations: filled red with `FiTrash2`.
 

@@ -6,10 +6,10 @@ export default function ExperienceLetterV2Page() {
   return (
     <DocumentGeneratorFrame
       documentType="v2/experience-letter"
-      title="Experience Letter Generator (v2)"
+      title="Experience Letter"
       description="Generate and customize Experience letters with selectable text"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documents', href: '/dashboard/documents' },

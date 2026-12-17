@@ -4,7 +4,7 @@ import { FiDownload, FiX } from "react-icons/fi";
 import TableHeader from "@/components/ui/TableHeader";
 import { Combobox } from "@headlessui/react";
 import { useAuth } from "@/context/AuthContext";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { fetchDocEmployees, fetchDocEmployments, employmentMapBy } from '@/utils/document';
 import {
   Document,
@@ -312,7 +312,6 @@ export default function FnfCertificate() {
 
   return (
     <div className="w-full pt-6">
-      <Toaster position="top-center" />
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden mb-8">
         <TableHeader

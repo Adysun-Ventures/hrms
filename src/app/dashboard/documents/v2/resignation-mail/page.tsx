@@ -9,7 +9,7 @@ export default function ResignationMailV2Page() {
       title="Resignation Mail"
       description="Generate Resignation Mail document"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
     />
   );
 }

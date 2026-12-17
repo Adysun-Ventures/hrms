@@ -9,7 +9,7 @@ export default function SalarySlipV2Page() {
       title="Salary Slip"
       description="Generate and customize salary slips with selectable text"
       backPath="/dashboard/documents"
-      backLabel="Back to Documents"
+      backLabel="Back"
       breadcrumbItems={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documents', href: '/dashboard/documents' },

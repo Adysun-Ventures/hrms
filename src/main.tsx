@@ -38,6 +38,8 @@ const routes = Object.entries(pages).map(([file, load]) => {
   };
 });
 
+declare const __APP_VERSION__: string; // set in vite.config.ts
+
 // Shown while the first page's code chunk downloads (instead of a blank screen).
 const spinner = (
   <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -55,6 +57,9 @@ const router = createBrowserRouter([
       <QueryProvider>
         <AuthProvider>
           <Outlet />
+          <span className="fixed bottom-1 right-2 z-50 text-[10px] text-gray-400/70 pointer-events-none select-none">
+            {__APP_VERSION__}
+          </span>
         </AuthProvider>
       </QueryProvider>
     ),

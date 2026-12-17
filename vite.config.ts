@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
@@ -54,7 +55,18 @@ function netlifyFunctionsDev(): Plugin {
   };
 }
 
+// Shown in the app corner: package version + short commit (Netlify sets COMMIT_REF on its own builds).
+const commit = (() => {
+  try {
+    return (process.env.COMMIT_REF || execSync('git rev-parse HEAD').toString()).trim().slice(0, 7);
+  } catch {
+    return '';
+  }
+})();
+const appVersion = `v${JSON.parse(readFileSync('package.json', 'utf8')).version}${commit ? ` · ${commit}` : ''}`;
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     react({
       // Exclude PDF worker & document JSX files so Vite does not inject DOM-dependent @react-refresh into the worker.
